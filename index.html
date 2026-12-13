@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Рабочая консоль в стиле полярной станции: белый фон с красной анимированной сеткой, лента научных фактов и ссылок слева, редактор заметок в центре и «камера» с огромным радиотелескопом в метели справа. Заметки сохраняются в браузере. Похожа на панель управления или терминал.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--ink:#1a1214;--mut:#7d6a6e;--red:#d4202f;--red2:#f3c9cd;--line:#e9d3d6;--panel:rgba(255,255,255,.94);--hov:#fff5f6;--field:#fff;--fieldf:#fffafa;--tbbg:#fff7f8;--ring:#fff;--vig:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -29,11 +29,85 @@ html[data-bg=dark] .noise{opacity:.13;mix-blend-mode:screen}
 .feedbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}
 .feedbar button{padding:2px 8px;font-size:12px}
 .item small i{font-style:normal;color:var(--mut);font-weight:400}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){.feed.re .item{animation:fi .4s both}}
 .uni{position:absolute;right:14px;top:50%;margin-top:-19px;width:38px;height:38px;padding:0;border-radius:50%;z-index:3;background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.85);color:#fff;display:grid;place-items:center;cursor:pointer}
 .uni:hover{background:var(--red);border-color:#fff}
 .uni.on{border-color:var(--red);box-shadow:0 0 14px var(--red)}
 .uni svg{width:26px;height:26px;transition:transform .7s}
 .uni:hover svg{transform:rotate(120deg)}
+/* ===== дизайн-система ===== */
+::selection{background:var(--red);color:#fff}
+*{scrollbar-width:thin;scrollbar-color:var(--red) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--red);border-radius:4px}::-webkit-scrollbar-track{background:transparent}
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button{letter-spacing:.02em;transition:background .15s,color .15s,border-color .15s,transform .1s}
+button:active:not(:disabled){transform:translateY(1px)}
+.app{counter-reset:pn}
+.panel .ph{counter-increment:pn;padding-left:12px}
+.panel .ph::before{display:none}
+.ph .t::before{content:counter(pn,decimal-leading-zero);color:var(--red);font-weight:700;margin-right:9px;font-size:.85em}
+header{padding-bottom:10px;border-bottom:1px solid rgba(212,32,47,.35)}
+.stat{gap:22px}
+.stat>span{display:flex;flex-direction:column;gap:1px;line-height:1.15;min-width:54px}
+.stat>span>span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.stat b{font-size:15px;font-weight:600}
+.foot{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;font:500 11px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;color:var(--mut);border-top:1px solid rgba(212,32,47,.35);padding-top:9px}
+.foot span:first-child{color:var(--red)}
+html[data-uni=g] h1,html[data-uni=g] .ph,html[data-uni=g] .tdisp,html[data-uni=g] .trow b,html[data-uni=g] #body h3{font-family:"IBM Plex Mono",ui-monospace,monospace}
+html[data-uni=g] .ph{text-transform:uppercase;letter-spacing:.12em;font-size:11.5px;background:linear-gradient(90deg,rgba(212,32,47,.26),rgba(212,32,47,.02) 75%)}
+html[data-uni=g] .ph span:not(.t){text-transform:none;letter-spacing:0}
+html[data-uni=g] .tdisp{font-weight:500}
+html[data-uni=g][data-bg] .panel{box-shadow:0 0 0 1px rgba(212,32,47,.2),0 0 28px -6px rgba(212,32,47,.5);background-image:repeating-linear-gradient(transparent 0 3px,rgba(212,32,47,.045) 3px 4px)}
+html[data-uni=g][data-bg] .panel:hover{box-shadow:0 0 0 1px rgba(212,32,47,.38),0 0 40px -4px rgba(212,32,47,.65);transform:none}
+html[data-uni=g] .panel::before,html[data-uni=g] .panel::after{width:10px;height:10px;border-width:2px}
+html[data-uni=g] .panel::before{top:-1px;left:-1px}
+html[data-uni=g] .panel::after{bottom:-1px;right:-1px}
+html[data-uni=g] button{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em}
+html[data-uni=g] h1 i{border-radius:0;transform:rotate(45deg)}
+html[data-uni=g] .grid{background-image:radial-gradient(circle,rgba(212,32,47,.5) 1px,transparent 1.6px),linear-gradient(rgba(212,32,47,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(212,32,47,.16) 1px,transparent 1px);background-size:24px 24px,120px 120px,120px 120px;animation:driftg 40s linear infinite}
+@keyframes driftg{to{background-position:0 120px,0 120px,120px 0}}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes ang{to{--ang:360deg}}
+html[data-uni=g] .panel::before{content:"";position:absolute;inset:-1px;width:auto;height:auto;border:0;padding:2px;pointer-events:none;z-index:2;background:conic-gradient(from var(--ang),transparent 0 68%,var(--red) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:ang 6s linear infinite}
+html[data-uni=g] .panel:nth-child(even)::before{animation-duration:8.5s;animation-direction:reverse}
+html[data-uni=g] .panel::after{content:"";position:absolute;inset:-4px;width:auto;height:auto;border:0;pointer-events:none;z-index:2;background:linear-gradient(var(--red),var(--red)) 0 0/14px 2px no-repeat,linear-gradient(var(--red),var(--red)) 0 0/2px 14px no-repeat,linear-gradient(var(--red),var(--red)) 100% 0/14px 2px no-repeat,linear-gradient(var(--red),var(--red)) 100% 0/2px 14px no-repeat,linear-gradient(var(--red),var(--red)) 0 100%/14px 2px no-repeat,linear-gradient(var(--red),var(--red)) 0 100%/2px 14px no-repeat,linear-gradient(var(--red),var(--red)) 100% 100%/14px 2px no-repeat,linear-gradient(var(--red),var(--red)) 100% 100%/2px 14px no-repeat}
+html[data-uni=g][data-bg] .panel{box-shadow:0 0 0 1px rgba(212,32,47,.22),0 0 30px -6px rgba(212,32,47,.5),inset 0 0 44px -22px rgba(212,32,47,.45)}
+html[data-uni=g][data-bg] .panel:hover{box-shadow:0 0 0 1px rgba(212,32,47,.4),0 0 42px -4px rgba(212,32,47,.68),inset 0 0 52px -20px rgba(212,32,47,.55)}
+html[data-uni=g] .ph{padding:0 12px 0 0;min-height:34px;border-bottom:0;background:repeating-linear-gradient(90deg,rgba(212,32,47,.6) 0 1px,transparent 1px 8px) 0 100%/100% 5px no-repeat,linear-gradient(var(--red),var(--red)) 0 100%/100% 1px no-repeat,linear-gradient(90deg,rgba(212,32,47,.24),rgba(212,32,47,.02) 75%)}
+html[data-uni=g] .ph .t{align-self:stretch;display:flex;align-items:center;background:var(--red);color:#04120a;padding:0 24px 0 12px;font-weight:600;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+html[data-uni=g] .ph .t::before{color:inherit;opacity:.6}
+html[data-uni=g] .ph>span:last-child::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;background:var(--red);vertical-align:middle;animation:blink 1.6s infinite}
+html[data-uni=g] h1::after{content:"_";color:var(--red);margin-left:2px;animation:blink 1s steps(1) infinite}
+html[data-uni=g] button:hover{box-shadow:0 0 14px rgba(212,32,47,.6)}
+html[data-uni=g] .tform input,html[data-uni=g] .tset input,html[data-uni=g] .compose textarea,html[data-uni=g] .nl input{border:1px solid rgba(212,32,47,.45);background:rgba(212,32,47,.06)}
+html[data-uni=g] .tform input:focus,html[data-uni=g] .tset input:focus,html[data-uni=g] .compose textarea:focus,html[data-uni=g] .nl input:focus{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 0 12px rgba(212,32,47,.4)}
+@media(prefers-reduced-motion:reduce){html[data-uni=g] .panel::before,html[data-uni=g] .ph>span:last-child::after,html[data-uni=g] h1::after{animation:none}}
+html[data-uni=y] h1,html[data-uni=y] .ph .t,html[data-uni=y] .tdisp,html[data-uni=y] .trow b,html[data-uni=y] #body h3{font-family:"Fraunces",Georgia,serif}
+html[data-uni=y] .ph{font-weight:600;font-size:15px;border-radius:13px 13px 0 0;background:linear-gradient(90deg,rgba(212,32,47,.18),rgba(212,32,47,.02) 80%)}
+html[data-uni=y] .ph .t::before{font-family:"IBM Plex Sans",sans-serif;font-weight:500}
+html[data-uni=y][data-bg] .panel{border-radius:14px;border-color:rgba(212,32,47,.55);box-shadow:0 16px 40px -20px rgba(212,32,47,.6)}
+html[data-uni=y][data-bg] .panel:hover{transform:translateY(-2px);box-shadow:0 22px 48px -20px rgba(212,32,47,.75)}
+html[data-uni=y] .panel::before,html[data-uni=y] .panel::after{display:none}
+html[data-uni=y] button,html[data-uni=y] .seg{border-radius:999px}
+html[data-uni=y] .seg{overflow:hidden}
+html[data-uni=y] .seg button{border-radius:0}
+html[data-uni=y] input,html[data-uni=y] textarea{border-radius:8px}
+html[data-uni=y] .cam{border-radius:12px}
+html[data-uni=y] .tbar,html[data-uni=y] .tbar i,html[data-uni=y] .trow input[type=range]{border-radius:6px}
+html[data-uni=y] h1 i{box-shadow:0 0 14px var(--red)}
+html[data-uni=y] .grid{background-image:radial-gradient(circle,rgba(212,32,47,.3) 1.2px,transparent 1.8px);background-size:30px 30px;animation:drifty 60s linear infinite}
+@keyframes drifty{to{background-position:30px 30px}}
+html[data-uni=y] .sweep{top:0;right:auto;left:-30%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(212,32,47,.1),transparent);animation:shaft 18s ease-in-out infinite alternate}
+@keyframes shaft{from{transform:translateX(0) skewX(-12deg)}to{transform:translateX(170%) skewX(-12deg)}}
+@media(prefers-reduced-motion:reduce){html[data-uni] .grid,html[data-uni] .sweep{animation:none}}
+.rx{padding:10px 12px;display:grid;gap:9px}
+.rxi small{color:var(--red);font-weight:600}
+.rxi p{margin:2px 0 0}
+.rxl{display:flex;flex-wrap:wrap;gap:4px 14px}
+.rxl a{color:var(--ink);text-underline-offset:3px;text-decoration-color:var(--red)}
+.rxl a:hover{color:var(--red)}
+.rxn{color:var(--mut);font-size:11px}
 .bottom{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:stretch}
 @media(max-width:1100px){.bottom{grid-template-columns:1fr}}
 .tform{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -207,6 +281,16 @@ button:hover{background:var(--red);color:#fff}
       <div class="ph"><span class="t" data-i="fod">Факт дня</span> <span id="fdate"></span></div>
       <div class="fod"><div class="big" id="fod"></div><button id="nextfact" data-i="nextFact">Другой факт</button></div>
     </section>
+    <section class="panel" id="relax">
+      <div class="ph"><span class="t" data-i="relax">Отдых</span> <span data-i="relaxSub">сон и тело</span></div>
+      <div class="rx">
+        <div class="rxi"><small data-i="rxSleep">Сон</small><p id="rxS"></p></div>
+        <div class="rxi"><small data-i="rxBody">Тело</small><p id="rxB"></p></div>
+        <div class="rxl"><a id="rxY" href="#" target="_blank" rel="noopener" data-i="rxYoga">▶ Йога после работы (видео)</a><a href="https://www.youtube.com/user/yogawithadriene" target="_blank" rel="noopener" data-i="rxAd">▶ Yoga With Adriene</a></div>
+        <div><button id="rxN" data-i="rxNext">Другие советы</button></div>
+        <div class="rxn" data-i="rxNote">Общие советы, не медицинская рекомендация.</div>
+      </div>
+    </section>
   </div>
 
   <div class="col mid">
@@ -261,6 +345,7 @@ button:hover{background:var(--red);color:#fff}
     <div class="tctl"><button id="tgo" data-i="tStart">Старт</button><button id="trs" data-i="tReset">Сброс</button></div>
   </section>
 </div>
+<footer class="foot"><span id="fsys"></span><span id="fmid"></span><span id="fup"></span></footer>
 </div>
 
 <script>
@@ -321,6 +406,18 @@ Object.assign(L.en,{slopeY:"???",bY1:"Breeze",bY2:"Calm",bY3:"Gust",gY:"golden h
 logsY:["The grass whispers at a frequency that doesn’t exist.","The booth stands. The booth always stood.","There are more dandelions now. We didn’t count.","The booth door is open one breath wide.","The wind came from where there are no directions.","Signal: ???"],
 factsY:["Walk along the horizon long enough and it stays just as far away.","Silence is a sound too, just a very patient one.","Every “later” was once a “now” we didn’t notice.","Every door has a second side, even if nobody has seen it.","The wind doesn’t know it’s the wind. It just goes.","A map is a conversation, not the territory.","A dandelion is hundreds of tiny flowers gathered into one.","The empty space on a drawing is sometimes more important than the lines around it."],
 feedY:["Aeon: essays on meaning, time and the strange","The Marginalian: notes on books, beauty and thinking","Colossal: art that’s hard to sum up in one word","Wikipedia: random article — a step into the unknown"]});
+Object.assign(L.ru,{relax:"Отдых",relaxSub:"сон и тело",rxSleep:"Сон",rxBody:"Тело",rxYoga:"▶ Йога после работы (видео)",rxAd:"▶ Yoga With Adriene",rxNext:"Другие советы",rxNote:"Общие советы, не медицинская рекомендация.",ytq:"йога после работы 15 минут",
+sleepT:["Вставайте в одно и то же время, в том числе в выходные: так режим сна держится стабильнее.","За 30–60 минут до сна приглушите свет и уберите экраны: телу нужен сигнал, что день заканчивается.","Спальня лучше всего работает прохладной, тёмной и тихой.","Кофеин держится в организме несколько часов, поэтому кофе лучше пить до обеда."],
+bodyT:["Дыхание 4–6: вдох на 4 счёта, выдох на 6. Длинный выдох помогает телу успокоиться.","Каждый час вставайте, покрутите плечами и мягко наклоните голову в стороны: шея скажет спасибо.","Прогрессивная релаксация: напрягите мышцы на 5 секунд и отпустите, двигаясь от стоп к лицу.","Десять минут неспешной прогулки после работы помогают переключиться с дел на отдых."]});
+Object.assign(L.uk,{relax:"Відпочинок",relaxSub:"сон і тіло",rxSleep:"Сон",rxBody:"Тіло",rxYoga:"▶ Йога після роботи (відео)",rxAd:"▶ Yoga With Adriene",rxNext:"Інші поради",rxNote:"Загальні поради, не медична рекомендація.",ytq:"йога після роботи 15 хвилин",
+sleepT:["Прокидайтеся в той самий час, зокрема у вихідні: так режим сну стабільніший.","За 30–60 хвилин до сну приглушіть світло й приберіть екрани: тілу потрібен сигнал, що день закінчується.","Спальня найкраще працює прохолодною, темною й тихою.","Кофеїн тримається в організмі кілька годин, тож каву краще пити до обіду."],
+bodyT:["Дихання 4–6: вдих на 4 рахунки, видих на 6. Довгий видих допомагає тілу заспокоїтися.","Щогодини вставайте, покрутіть плечима й м’яко нахиліть голову вбік: шия подякує.","Прогресивна релаксація: напружте м’язи на 5 секунд і відпустіть, рухаючись від стоп до обличчя.","Десять хвилин неспішної прогулянки після роботи допомагають перемкнутися зі справ на відпочинок."]});
+Object.assign(L.de,{relax:"Erholung",relaxSub:"Schlaf und Körper",rxSleep:"Schlaf",rxBody:"Körper",rxYoga:"▶ Yoga nach der Arbeit (Video)",rxAd:"▶ Yoga With Adriene",rxNext:"Weitere Tipps",rxNote:"Allgemeine Tipps, keine medizinische Beratung.",ytq:"Yoga nach der Arbeit 15 Minuten",
+sleepT:["Steh jeden Tag zur gleichen Zeit auf, auch am Wochenende: So bleibt dein Schlafrhythmus stabiler.","Dimme 30–60 Minuten vor dem Schlafen das Licht und lege Bildschirme weg: Dein Körper braucht das Signal, dass der Tag endet.","Das Schlafzimmer funktioniert am besten kühl, dunkel und ruhig.","Koffein bleibt mehrere Stunden im Körper, deshalb trinkst du Kaffee besser vor dem Mittag."],
+bodyT:["4-6-Atmung: 4 Sekunden einatmen, 6 Sekunden ausatmen. Ein langes Ausatmen hilft dem Körper, sich zu beruhigen.","Steh jede Stunde auf, kreise die Schultern und neige den Kopf sanft zur Seite: Dein Nacken wird es dir danken.","Progressive Muskelentspannung: Muskeln 5 Sekunden anspannen und lösen, von den Füßen bis zum Gesicht.","Zehn Minuten gemütlicher Spaziergang nach der Arbeit helfen beim Umschalten von Arbeit auf Erholung."]});
+Object.assign(L.en,{relax:"Rest",relaxSub:"sleep and body",rxSleep:"Sleep",rxBody:"Body",rxYoga:"▶ Yoga after work (video)",rxAd:"▶ Yoga With Adriene",rxNext:"More tips",rxNote:"General tips, not medical advice.",ytq:"yoga after work 15 minutes",
+sleepT:["Wake up at the same time every day, weekends included: it keeps your sleep rhythm steadier.","Dim the lights and put screens away 30–60 minutes before bed: your body needs a signal that the day is ending.","A bedroom works best when it’s cool, dark and quiet.","Caffeine stays in your body for hours, so it’s best to have coffee before lunch."],
+bodyT:["4-6 breathing: inhale for 4 counts, exhale for 6. A long exhale helps the body calm down.","Stand up every hour, roll your shoulders and gently tilt your head to each side: your neck will thank you.","Progressive relaxation: tense each muscle group for 5 seconds, then release, moving from feet to face.","Ten minutes of easy walking after work helps you switch from work mode to rest."]});
 function tr(k){return(L[th.lang]&&L[th.lang][k])||L.ru[k]||k}
 function applyLang(){if(curLang===th.lang)return;curLang=th.lang;document.documentElement.lang=th.lang;document.title=tr("doc");
  document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=tr(e.dataset.i)});
@@ -375,63 +472,71 @@ function staticItems(){if(th.uni==="y"){var D0=L[th.lang],U0=["https://aeon.co",
   return D.feedG.map(function(t,i){return{tag:tr("tagSrc"),text:t,url:U[i]}}).concat(D.factsG.slice(0,4).map(function(t){return{tag:tr("tagFact"),text:t}}))}
  return FEED.map(function(f,i){return{tag:f[2]?tr("tagSrc"):tr("tagFact"),text:L[th.lang].feed[i],url:f[2]}})}
 function ago(ts){var m=Math.round((Date.now()-ts)/6e4);if(m<1)return tr("now");if(m<60)return tr("agoMin").replace("%",m);var h=Math.round(m/60);if(h<24)return tr("agoH").replace("%",h);return tr("agoD").replace("%",Math.round(h/24))}
-function paint(items){feed.innerHTML="";items.forEach(function(f){
+function paint(items){feed.innerHTML="";feed.classList.remove("re");void feed.offsetWidth;feed.classList.add("re");items.forEach(function(f){
  var d=document.createElement("div");d.className="item";
  var s=document.createElement("small");s.textContent=f.tag;
  if(f.ts){var i=document.createElement("i");i.textContent=" · "+ago(f.ts);s.appendChild(i)}
  var p=document.createElement("p");
  if(f.url&&f.url.indexOf("http")===0){var a=document.createElement("a");a.href=f.url;a.target="_blank";a.rel="noopener";a.textContent=f.text;p.appendChild(a)}else p.textContent=f.text;
  d.appendChild(s);d.appendChild(p);feed.appendChild(d)})}
-function tget(u,type){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},8000);
- return fetch(u,ac?{signal:ac.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return type==="text"?r.text():r.json()})}
+function tget(u,type,ms){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},ms||9000);
+ return fetch(u,{cache:"no-store",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http "+r.status);return type==="text"?r.text():r.json()},function(e){clearTimeout(tm);throw e})}
+function dec(s){var t=document.createElement("textarea");t.innerHTML=s||"";return t.value}
 function parseXml(txt,tag,n){var x=new DOMParser().parseFromString(txt,"text/xml"),out=[];
  Array.prototype.slice.call(x.querySelectorAll("item,entry"),0,n).forEach(function(it){
   var q=function(s){var e=it.querySelector(s);return e?e.textContent.trim():""};
   var le=it.querySelector("link"),link=q("link")||(le&&le.getAttribute("href"))||"";
   var ts=Date.parse(q("pubDate")||q("published")||q("updated"))||0;
   out.push({tag:tag,text:q("title"),url:link,ts:ts})});return out}
-function sources(){var d=new Date(),y=d.getFullYear(),mo=pad(d.getMonth()+1),dd=pad(d.getDate());
- var rss=function(u,tag,n){return tget(u,"text").then(function(t){return parseXml(t,tag,n)})};
- var j2=function(u,tag,n){return tget("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(u),"json").then(function(r){return(r.items||[]).slice(0,n).map(function(i){return{tag:tag,text:i.title,url:i.link,ts:Date.parse((i.pubDate||"").replace(" ","T")+"Z")||0}})})};
- var gh="https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/";
- var rnd=function(){return tget("https://"+th.lang+".wikipedia.org/api/rest_v1/page/random/summary","json").then(function(r){var u=r.content_urls&&r.content_urls.desktop&&r.content_urls.desktop.page;return[{tag:tr("tagRand"),text:r.title+(r.description?" — "+r.description:""),url:u,ts:0}]})};
- if(th.uni==="y")return[j2("https://aeon.co/feed.rss","Aeon",4),j2("https://www.themarginalian.org/feed/","The Marginalian",3),j2("https://www.thisiscolossal.com/feed/","Colossal",3),rnd(),rnd(),rnd()];
- if(th.uni==="g")return[
-  j2("https://rss.arxiv.org/rss/astro-ph.CO","arXiv astro-ph.CO",4),
-  j2("https://rss.arxiv.org/rss/astro-ph.EP","arXiv astro-ph.EP",3),
-  j2("https://rss.arxiv.org/rss/gr-qc","arXiv gr-qc",3),
-  j2("https://www.nature.com/natastron.rss","Nature Astronomy",4),
-  j2("https://phys.org/rss-feed/space-news/","Phys.org · Space",4),
-  j2("https://www.quantamagazine.org/feed/","Quanta",3),
-  tget("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY","json").then(function(r){return[{tag:tr("tagApod"),text:r.title,url:"https://apod.nasa.gov/apod/astropix.html",ts:Date.parse(r.date)||0}]})
- ];
- return[
-  rss(gh+"feed_anthropic_news.xml","Anthropic",5),
-  rss(gh+"feed_anthropic_research.xml","Anthropic Research",4),
-  j2("https://www.nature.com/nature.rss","Nature",4),
-  j2("https://www.quantamagazine.org/feed/","Quanta",3),
-  j2("https://www.nasa.gov/feed/","NASA",3),
-  j2("https://rss.arxiv.org/rss/cs.AI","arXiv cs.AI",3),
-  tget("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY","json").then(function(r){return[{tag:tr("tagApod"),text:r.title,url:"https://apod.nasa.gov/apod/astropix.html",ts:Date.parse(r.date)||0}]}),
-  tget("https://"+th.lang+".wikipedia.org/api/rest_v1/feed/featured/"+y+"/"+mo+"/"+dd,"json").then(function(r){return(r.onthisday||[]).sort(function(){return Math.random()-.5}).slice(0,4).map(function(e){var pg=e.pages&&e.pages[0],u=pg&&pg.content_urls&&pg.content_urls.desktop&&pg.content_urls.desktop.page;return{tag:tr("tagDay")+" · "+e.year,text:e.text,url:u,ts:0}})})
- ]}
-function merge(arrs){var all=[].concat.apply([],arrs).filter(function(x){return x&&x.text});
- var dated=all.filter(function(x){return x.ts}).sort(function(a,b){return b.ts-a.ts}),und=all.filter(function(x){return !x.ts});
- und=und.concat(facts().slice().sort(function(){return Math.random()-.5}).slice(0,3).map(function(t){return{tag:tr("tagFact"),text:t}})).sort(function(){return Math.random()-.5});
- var out=[];while(dated.length||und.length){for(var k=0;k<3&&dated.length;k++)out.push(dated.shift());if(und.length)out.push(und.shift())}
- return out.slice(0,40)}
-function refresh(){var st=$("#fstat"),lg=th.lang;st.textContent=tr("updating");lastRef=Date.now();
- Promise.all(sources().map(function(p){return p.catch(function(){return null})})).then(function(res){
-  if(lg!==th.lang)return;var ok=res.filter(function(r){return r&&r.length});
-  if(!ok.length){st.textContent=tr("noconn");return}
-  var items=merge(ok);paint(items);var d=new Date();
-  st.textContent=tr("upd")+" "+pad(d.getHours())+":"+pad(d.getMinutes())+" · "+tr("srcN")+": "+ok.length+"/"+res.length;
-  try{localStorage.setItem(fk(),JSON.stringify({t:Date.now(),items:items}))}catch(e){}})}
-function initFeed(){var c0=null;try{c0=JSON.parse(localStorage.getItem(fk()))}catch(e){}
- paint(c0&&c0.items&&c0.items.length?c0.items:staticItems());refresh()}
-$("#frefresh").onclick=refresh;
-setInterval(refresh,15*60*1000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-lastRef>10*60*1000)refresh()});
+function j2(u,tag,n){return tget("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(u),"json").then(function(r){if(!r||r.status==="error"||!r.items||!r.items.length)throw new Error("rss2json");return r.items.slice(0,n).map(function(i){return{tag:tag,text:dec(i.title),url:i.link,ts:Date.parse((i.pubDate||"").replace(" ","T")+"Z")||0}})})}
+var PROXY=[function(u){return"https://api.allorigins.win/raw?url="+encodeURIComponent(u)},function(u){return"https://corsproxy.io/?url="+encodeURIComponent(u)}];
+function viaProxy(u,tag,n){var i=0;function next(){if(i>=PROXY.length)return Promise.reject(new Error("proxy"));return tget(PROXY[i++](u),"text").then(function(t){var r=parseXml(t,tag,n);if(!r.length)throw new Error("empty");return r}).catch(next)}return next()}
+function rssAny(u,tag,n){return j2(u,tag,n).catch(function(){return viaProxy(u,tag,n)})}
+function rssTry(u,tag,n){return tget(u,"text").then(function(t){var r=parseXml(t,tag,n);if(!r.length)throw new Error("empty");return r}).catch(function(){return rssAny(u,tag,n)})}
+function hn(){return tget("https://hacker-news.firebaseio.com/v0/topstories.json","json").then(function(ids){return Promise.all(ids.slice(0,8).map(function(id){return tget("https://hacker-news.firebaseio.com/v0/item/"+id+".json","json").then(function(r){return r&&r.title?{tag:"Hacker News",text:r.title,url:r.url||"https://news.ycombinator.com/item?id="+id,ts:(r.time||0)*1000}:null}).catch(function(){return null})}))}).then(function(a){a=a.filter(Boolean);if(!a.length)throw new Error("hn");return a})}
+function srcList(){var d=new Date(),y=d.getFullYear(),mo=pad(d.getMonth()+1),dd=pad(d.getDate()),M=60000,wk="https://"+th.lang+".wikipedia.org/api/rest_v1/",gh="https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/";
+ var S=function(id,ttl,f){return{id:id,ttl:ttl,f:f}};
+ var R=function(id,u,tag,n){return S(id,20*M,function(){return rssAny(u,tag,n)})};
+ var apod=S("apod",180*M,function(){return tget("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY","json").then(function(r){return[{tag:tr("tagApod"),text:r.title,url:"https://apod.nasa.gov/apod/astropix.html",ts:Date.parse(r.date)||0}]})});
+ var rnd=function(n){return S("rnd"+n,0,function(){return tget(wk+"page/random/summary","json").then(function(r){var u=r.content_urls&&r.content_urls.desktop&&r.content_urls.desktop.page;return[{tag:tr("tagRand"),text:r.title+(r.description?" \u2014 "+r.description:""),url:u,ts:0}]})})};
+ var otd=S("otd",360*M,function(){return tget(wk+"feed/featured/"+y+"/"+mo+"/"+dd,"json").then(function(r){var a=(r.onthisday||[]).slice(0,30).map(function(e){var pg=e.pages&&e.pages[0],u=pg&&pg.content_urls&&pg.content_urls.desktop&&pg.content_urls.desktop.page;return{tag:tr("tagDay")+" \u00b7 "+e.year,text:e.text,url:u,ts:0}});if(!a.length)throw new Error("otd");return a})});
+ if(th.uni==="y")return[R("aeon","https://aeon.co/feed.rss","Aeon",8),R("marg","https://www.themarginalian.org/feed/","The Marginalian",8),R("colo","https://www.thisiscolossal.com/feed/","Colossal",8),rnd(1),rnd(2),rnd(3),rnd(4)];
+ if(th.uni==="g")return[R("a1","https://rss.arxiv.org/rss/astro-ph.CO","arXiv astro-ph.CO",8),R("a2","https://rss.arxiv.org/rss/astro-ph.EP","arXiv astro-ph.EP",6),R("a3","https://rss.arxiv.org/rss/gr-qc","arXiv gr-qc",6),R("na","https://www.nature.com/natastron.rss","Nature Astronomy",8),R("ph","https://phys.org/rss-feed/space-news/","Phys.org \u00b7 Space",8),R("qu","https://www.quantamagazine.org/feed/","Quanta",6),apod];
+ return[S("an",15*M,function(){return rssTry(gh+"feed_anthropic_news.xml","Anthropic",8)}),S("anr",15*M,function(){return rssTry(gh+"feed_anthropic_research.xml","Anthropic Research",6)}),R("nat","https://www.nature.com/nature.rss","Nature",8),R("qu","https://www.quantamagazine.org/feed/","Quanta",6),R("nasa","https://www.nasa.gov/feed/","NASA",6),R("ai","https://rss.arxiv.org/rss/cs.AI","arXiv cs.AI",6),S("hn",10*M,hn),apod,otd]}
+function runQ(fs,lim){return new Promise(function(done){var res=[],i=0,act=0,fin=0,n=fs.length;if(!n)return done(res);
+ function go(){while(act<lim&&i<n){(function(k){act++;fs[k]().then(function(r){res[k]={ok:true,v:r}},function(e){res[k]={ok:false,e:e}}).then(function(){act--;fin++;if(fin===n)done(res);else go()})})(i++)}}go()})}
+function shf(a){return a.slice().sort(function(){return Math.random()-.5})}
+function addPool(pool,items){var seen={};pool.forEach(function(x){seen[(x.url||"")+x.text]=1});
+ items.forEach(function(x){if(!x||!x.text)return;var k=(x.url||"")+x.text;if(!seen[k]){seen[k]=1;pool.push(x)}});
+ return pool.filter(function(x){return x.ts}).sort(function(a,b){return b.ts-a.ts}).slice(0,160).concat(pool.filter(function(x){return !x.ts}).slice(-90))}
+function compose(pool){var by={},und=[],rest=[],top=[];
+ pool.forEach(function(x){if(x.ts)(by[x.tag]=by[x.tag]||[]).push(x);else und.push(x)});
+ Object.keys(by).forEach(function(k){var a=by[k].sort(function(p,q){return q.ts-p.ts});top=top.concat(a.slice(0,3));rest=rest.concat(a.slice(3,14))});
+ var dated=top.concat(shf(rest).slice(0,6)).sort(function(p,q){return q.ts-p.ts});
+ var u2=shf(shf(und).slice(0,8).concat(shf(facts()).slice(0,3).map(function(t){return{tag:tr("tagFact"),text:t}})));
+ var out=[];while(dated.length||u2.length){for(var k=0;k<3&&dated.length;k++)out.push(dated.shift());if(u2.length)out.push(u2.shift())}
+ return out.slice(0,44)}
+function loadPool(){var c0=null;try{c0=JSON.parse(localStorage.getItem(fk()))}catch(e){}
+ if(c0&&c0.pool)return{pool:c0.pool,fa:c0.fa||{}};if(c0&&c0.items)return{pool:c0.items,fa:{}};return{pool:[],fa:{}}}
+var fSeq=0;
+function refresh(manual){var seq=++fSeq,lg=th.lang,ug=th.uni,st=$("#fstat"),bt=$("#frefresh"),S=loadPool(),now=Date.now(),list=srcList(),jobs=[];
+ lastRef=now;st.textContent=tr("updating");bt.disabled=true;
+ list.forEach(function(s){var age=now-(S.fa[s.id]||0);if(s.ttl===0||(manual?age>90000:age>s.ttl))jobs.push(s)});
+ runQ(jobs.map(function(s){return function(){return Promise.resolve().then(s.f)}}),3).then(function(res){
+  if(seq!==fSeq||lg!==th.lang||ug!==th.uni)return;
+  var ok=0,bad=[];
+  res.forEach(function(r,k){var s=jobs[k];if(r&&r.ok&&r.v&&r.v.length){ok++;S.fa[s.id]=Date.now();S.pool=addPool(S.pool,r.v)}else bad.push(s.id)});
+  try{localStorage.setItem(fk(),JSON.stringify({t:Date.now(),pool:S.pool,fa:S.fa}))}catch(e){}
+  var d=new Date(),live=list.filter(function(s){return S.fa[s.id]}).length;
+  if(!S.pool.length){paint(staticItems());st.textContent=tr("noconn")}
+  else{paint(compose(S.pool));st.textContent=(jobs.length&&!ok?tr("noconn"):tr("upd")+" "+pad(d.getHours())+":"+pad(d.getMinutes()))+" \u00b7 "+tr("srcN")+": "+live+"/"+list.length}
+  st.title=bad.length?"\u2717 "+bad.join(", "):""})
+ .catch(function(){if(seq===fSeq)st.textContent=tr("noconn")})
+ .then(function(){if(seq===fSeq)bt.disabled=false})}
+function initFeed(){var S=loadPool();paint(S.pool.length?compose(S.pool):staticItems());refresh(false)}
+$("#frefresh").onclick=function(){refresh(true)};
+setInterval(function(){refresh(false)},5*60*1000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-lastRef>5*60*1000)refresh(false)});
 initFeed();onLang.push(initFeed);onUni.push(initFeed);
 
 /* ---------- факт дня ---------- */
@@ -560,12 +665,27 @@ $("#tgo").onclick=function(){
 $("#trs").onclick=function(){clearInterval(tInt);tState="idle";tCfg();showT(tTot);tText()};
 $("#tmin").value=tmCfg.m;$("#tsec").value=tmCfg.s;tCfg();showT(tTot);tText();
 onLang.push(tText,renderT);
+/* ---------- отдых ---------- */
+var ri=Math.floor(Date.now()/864e5)%4;
+function showRx(){var D=L[th.lang];$("#rxS").textContent=D.sleepT[ri%4];$("#rxB").textContent=D.bodyT[(ri+1)%4];$("#rxY").href="https://www.youtube.com/results?search_query="+encodeURIComponent(tr("ytq"))}
+$("#rxN").onclick=function(){ri=(ri+1)%4;showRx()};
+showRx();onLang.push(showRx);
+/* ---------- статус-строка ---------- */
+var UP=Date.now(),UN={r:"EPILOGUE-01 · ARCTIC RELAY",g:"G-619 · SUB. STRUCTURE",y:"??? · ???"};
+function foot(){var s=Math.floor((Date.now()-UP)/1000);$("#fsys").textContent="SYS // "+UN[th.uni];$("#fmid").textContent=th.lang.toUpperCase()+" · BG "+th.bg.toUpperCase()+" · WIN "+th.win.toUpperCase();$("#fup").textContent="UPTIME "+pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60)}
+foot();setInterval(foot,1000);
 /* ---------- метель и шум на фоне ---------- */
 (function(){var cv2=$("#bgsnow"),x=cv2.getContext("2d"),w=0,h=0,dpr=Math.min(window.devicePixelRatio||1,1.5),F=[],t=0,reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
  function size(){w=innerWidth;h=innerHeight;cv2.width=w*dpr;cv2.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);var n=Math.min(260,Math.round(w*h/6500));F=[];for(var i=0;i<n;i++)F.push({x:Math.random()*w,y:Math.random()*h,z:Math.random()})}
  size();addEventListener("resize",size);
- function step(){t+=.016;x.clearRect(0,0,w,h);var dark=document.documentElement.dataset.bg==="dark",gust=1+Math.sin(t*.5)*.5+Math.sin(t*1.3)*.2,base=dark?"255,255,255":(th.uni==="g"?"32,212,47":th.uni==="y"?"236,160,28":"212,32,47");x.lineCap="round";
-  F.forEach(function(f){var sp=(2+f.z*7)*gust,len=6+f.z*26*gust;f.x+=sp;f.y+=.6+f.z*1.8;
+ function step(){t+=.016;x.clearRect(0,0,w,h);var dark=document.documentElement.dataset.bg==="dark",gust=1+Math.sin(t*.5)*.5+Math.sin(t*1.3)*.2,base=dark?(th.uni==="y"?"255,222,140":th.uni==="g"?"170,255,210":"255,255,255"):(th.uni==="g"?"32,212,47":th.uni==="y"?"236,160,28":"212,32,47");x.lineCap="round";
+  F.forEach(function(f,i){var u=th.uni;
+   if(u==="g"){f.x+=(.25+f.z*1.1)*gust*.6;f.y-=.12+f.z*.5;if(f.x>w+10||f.y<-10){if(Math.random()<.5){f.x=-10;f.y=Math.random()*h}else{f.x=Math.random()*w;f.y=h+10}}
+    var a=(dark?.25:.2)+f.z*.55+Math.sin(t*2+f.x)*.08;x.fillStyle="rgba("+base+","+a+")";x.beginPath();x.arc(f.x,f.y,.5+f.z*1.5,0,7);x.fill();
+    if(f.z>.93){x.strokeStyle="rgba("+base+","+a*.5+")";x.lineWidth=.8;x.beginPath();x.moveTo(f.x,f.y);x.lineTo(f.x-26,f.y+14);x.stroke()}return}
+   if(u==="y"){if(i>110)return;f.y-=.15+f.z*.45;f.x+=Math.sin(t*.8+f.z*9)*.35+gust*.25;if(f.y<-12){f.y=h+12;f.x=Math.random()*w}if(f.x>w+12)f.x=-12;if(f.x<-12)f.x=w+12;
+    var r=1.2+f.z*3.2,a2=(dark?.4:.3)+f.z*.4,gr=x.createRadialGradient(f.x,f.y,0,f.x,f.y,r*3);gr.addColorStop(0,"rgba("+base+","+a2+")");gr.addColorStop(1,"rgba("+base+",0)");x.fillStyle=gr;x.beginPath();x.arc(f.x,f.y,r*3,0,7);x.fill();return}
+   var sp=(2+f.z*7)*gust,len=6+f.z*26*gust;f.x+=sp;f.y+=.6+f.z*1.8;
    if(f.x>w+40){f.x=-40;f.y=Math.random()*h}if(f.y>h+10){f.y=-10;f.x=Math.random()*w}
    x.strokeStyle="rgba("+base+","+((dark?.12:.1)+f.z*(dark?.28:.22))+")";x.lineWidth=.6+f.z*1.6;
    x.beginPath();x.moveTo(f.x,f.y);x.lineTo(f.x-len,f.y-len*.12);x.stroke()});
