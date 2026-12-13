@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Станция Epilogue — рабочая консоль</title>
+<meta name="claude:search" content="Рабочая консоль в стиле полярной станции: белый фон с красной анимированной сеткой, лента научных фактов и ссылок слева, редактор заметок в центре и «камера» с огромным радиотелескопом в метели справа. Заметки сохраняются в браузере. Похожа на панель управления или терминал.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1a1214;--mut:#7d6a6e;--red:#d4202f;--red2:#f3c9cd;--line:#e9d3d6;--panel:rgba(255,255,255,.94);--hov:#fff5f6;--field:#fff;--fieldf:#fffafa;--tbbg:#fff7f8;--ring:#fff;--vig:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html[data-bg=dark]{--bg:#0d090a;--ink:#f3eaeb;--mut:#a89497;--red2:rgba(212,32,47,.17);--vig:#0d090a;--field:#150f11;color-scheme:dark}
+html[data-win=dark] .panel{--panel:rgba(20,13,15,.93);--ink:#f3eaeb;--mut:#a89497;--line:#3a2a2e;--hov:#2a1a1e;--field:#150f11;--fieldf:#1f1417;--tbbg:#1c1316;--ring:#140d0f;color-scheme:dark}
+html[data-win=light] .panel{--panel:rgba(255,255,255,.94);--ink:#1a1214;--mut:#7d6a6e;--line:#e9d3d6;--hov:#fff5f6;--field:#fff;--fieldf:#fffafa;--tbbg:#fff7f8;--ring:#fff;color-scheme:light}
+html[data-bg=dark] .panel{box-shadow:7px 7px 0 rgba(212,32,47,.4),0 0 34px -8px rgba(212,32,47,.5)}
+html[data-bg=dark] .panel:hover{box-shadow:9px 9px 0 rgba(212,32,47,.55),0 0 40px -6px rgba(212,32,47,.6)}
+html[data-bg=light][data-win=dark] .panel{box-shadow:7px 7px 0 rgba(212,32,47,.24),0 22px 44px -16px rgba(0,0,0,.55)}
+html[data-bg=light][data-win=dark] .panel:hover{box-shadow:9px 9px 0 rgba(212,32,47,.34),0 26px 50px -16px rgba(0,0,0,.6)}
+html[data-bg=dark] .fog{filter:blur(40px);opacity:.6;background:radial-gradient(40% 28% at 20% 28%,rgba(160,50,62,.5),transparent 72%),radial-gradient(34% 26% at 78% 58%,rgba(95,30,40,.6),transparent 72%),radial-gradient(46% 24% at 48% 92%,rgba(150,150,160,.26),transparent 72%)}
+html[data-bg=dark] .fog.b{opacity:.5;background:radial-gradient(36% 26% at 70% 20%,rgba(150,150,160,.24),transparent 72%),radial-gradient(42% 28% at 25% 70%,rgba(130,38,48,.5),transparent 72%)}
+html[data-win=dark] #body [style*="background-color"]{color:#1a1214}
+.nl input{color:var(--ink)}
+::placeholder{color:var(--mut);opacity:1}
+.bgsnow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.noise{position:fixed;inset:-30%;z-index:0;pointer-events:none;opacity:.09;mix-blend-mode:multiply;animation:grain .9s steps(1) infinite}
+html[data-bg=dark] .noise{opacity:.13;mix-blend-mode:screen}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
+.feedbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}
+.feedbar button{padding:2px 8px;font-size:12px}
+.item small i{font-style:normal;color:var(--mut);font-weight:400}
+.uni{position:absolute;right:14px;top:50%;margin-top:-19px;width:38px;height:38px;padding:0;border-radius:50%;z-index:3;background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.85);color:#fff;display:grid;place-items:center;cursor:pointer}
+.uni:hover{background:var(--red);border-color:#fff}
+.uni.on{border-color:var(--red);box-shadow:0 0 14px var(--red)}
+.uni svg{width:26px;height:26px;transition:transform .7s}
+.uni:hover svg{transform:rotate(120deg)}
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:stretch}
+@media(max-width:1100px){.bottom{grid-template-columns:1fr}}
+.tform{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tform input,.tset input{border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;padding:6px 8px}
+.tform input:focus,.tset input:focus{outline:none;border-color:var(--red);background:var(--fieldf)}
+.tform #tname{flex:1;min-width:160px}
+.pc{display:flex;align-items:center;gap:4px}.pc input{width:64px}
+.tbody{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:160px}
+@media(max-width:700px){.tbody{grid-template-columns:1fr}.tviz{border-left:0!important;border-top:1px solid var(--line)}}
+.tlist{max-height:250px;overflow:auto}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.trow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow.dn .nm{color:var(--mut);text-decoration:line-through}
+.trow b{font:600 13px "Unbounded",sans-serif;color:var(--red);min-width:46px;text-align:right}
+.trow button{padding:0 8px;line-height:1.5}
+.trow input[type=range]{grid-column:1/-1;width:100%;margin:0;height:12px;-webkit-appearance:none;appearance:none;cursor:pointer;border:1px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 6px,var(--field) 6px 8px),linear-gradient(90deg,var(--red) var(--p,0%),var(--line) var(--p,0%))}
+.trow input[type=range]::-webkit-slider-runnable-track{background:transparent;height:12px}
+.trow input[type=range]::-moz-range-track{background:transparent;height:12px}
+.trow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:18px;margin-top:-3px;background:var(--ink);border:0}
+.trow input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);border:0;border-radius:0}
+.tviz{display:flex;align-items:center;gap:8px;padding:10px 12px;border-left:1px solid var(--line)}
+#ring{width:84px;height:84px;flex:none}
+#cols{flex:1;min-width:0;height:110px}
+.tdisp{font:700 44px/1.1 "Unbounded",sans-serif;text-align:center;padding:14px 12px 8px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.timer.done .tdisp{color:var(--red)}
+.tbar{margin:0 12px;height:8px;background:var(--line);border:1px solid var(--line)}
+.tbar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s linear}
+.tset{display:flex;gap:12px;justify-content:center;padding:12px 12px 4px}
+.tset label{display:flex;align-items:center;gap:6px;color:var(--mut)}
+.tset input{width:68px;text-align:center}
+.tpre{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:4px 12px}
+.tpre button{padding:3px 10px;font-size:12px}
+.tctl{display:flex;gap:8px;padding:8px 12px 14px}
+.tctl button{flex:1;padding:8px}
+.tctl #tgo{background:var(--red);color:#fff}
+.tctl #tgo:hover{filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:default}
+button:disabled:hover{background:var(--field);color:var(--ink)}
+@keyframes tp{50%{box-shadow:0 0 0 4px var(--red),0 0 30px var(--red)}}
+.timer.done{animation:tp .8s 3}
+@media(prefers-reduced-motion:reduce){.timer.done{animation:none}}
+.flash{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:var(--red)}
+.flash.go{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:.6}100%{opacity:0}}
+.ph span.t{font:inherit;color:inherit}
+.themes{display:flex;gap:10px;flex-wrap:wrap}
+.seg{display:flex;align-items:center;border:1px solid var(--red);background:var(--field)}
+.seg span{padding:4px 10px;font-size:12px;color:var(--mut)}
+.seg button{border:0;border-left:1px solid var(--red);padding:4px 10px;font-size:12px}
+.seg button.on{background:var(--red);color:#fff}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:hidden}
+.grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+background-image:linear-gradient(var(--red2) 1px,transparent 1px),linear-gradient(90deg,var(--red2) 1px,transparent 1px),
+linear-gradient(rgba(212,32,47,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(212,32,47,.35) 1px,transparent 1px);
+background-size:32px 32px,32px 32px,160px 160px,160px 160px;animation:drift 18s linear infinite}
+.grid::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 30%,var(--vig) 95%)}
+.sweep{position:fixed;left:0;right:0;height:140px;z-index:0;pointer-events:none;background:linear-gradient(transparent,rgba(212,32,47,.09),transparent);animation:sweep 9s ease-in-out infinite}
+.fog{position:fixed;inset:-25%;z-index:0;pointer-events:none;filter:blur(36px);opacity:.9;background:radial-gradient(40% 28% at 20% 28%,rgba(255,255,255,.98),transparent 72%),radial-gradient(34% 26% at 78% 58%,rgba(255,236,239,.95),transparent 72%),radial-gradient(46% 24% at 48% 92%,rgba(255,255,255,.95),transparent 72%);animation:fog 42s ease-in-out infinite alternate}
+.fog.b{opacity:.75;animation-duration:61s;animation-direction:alternate-reverse;background:radial-gradient(36% 26% at 70% 20%,rgba(255,255,255,.95),transparent 72%),radial-gradient(42% 28% at 25% 70%,rgba(255,228,232,.9),transparent 72%)}
+@keyframes fog{0%{transform:translate3d(-7%,2%,0) scale(1)}100%{transform:translate3d(9%,-4%,0) scale(1.18)}}
+@keyframes drift{to{background-position:0 160px,160px 0,0 160px,160px 0}}
+@keyframes sweep{0%{top:-140px}100%{top:100%}}
+.app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;padding:16px;gap:14px;max-width:1700px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:700 18px "Unbounded",sans-serif;margin:0;letter-spacing:.02em}
+h1 i{display:inline-block;width:10px;height:10px;background:var(--red);border-radius:50%;margin-right:10px;animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.stat{display:flex;gap:18px;color:var(--mut);font-size:13px;flex-wrap:wrap}
+.stat b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+main{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr) 360px;gap:14px;min-height:0}
+.panel{position:relative;color:var(--ink);background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--red);display:flex;flex-direction:column;min-height:0;min-width:0;box-shadow:7px 7px 0 rgba(212,32,47,.13),0 22px 44px -16px rgba(212,32,47,.38);transition:box-shadow .25s,transform .25s}
+.panel:hover{box-shadow:9px 9px 0 rgba(212,32,47,.2),0 26px 50px -16px rgba(212,32,47,.45);transform:translate(-1px,-1px)}
+.panel::before,.panel::after{content:"";position:absolute;width:18px;height:18px;border:3px solid var(--red);pointer-events:none;z-index:2}
+.panel::before{top:-6px;left:-6px;border-right:0;border-bottom:0}
+.panel::after{bottom:-6px;right:-6px;border-left:0;border-top:0}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 10px 24px;border-bottom:1px solid var(--red);font:500 13px "Unbounded",sans-serif;background:linear-gradient(90deg,rgba(212,32,47,.14),rgba(212,32,47,.02) 70%);position:relative}
+.ph::before{content:"";position:absolute;left:10px;top:50%;width:7px;height:7px;margin-top:-3px;background:var(--red)}
+.ph span{font:400 12px "IBM Plex Sans",sans-serif;color:var(--mut)}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.feed{flex:1;overflow:auto;max-height:68vh}
+.item{padding:10px 12px;border-bottom:1px solid var(--line)}
+.item small{color:var(--red);font-weight:600}
+.item p{margin:2px 0 0}
+.item a{color:var(--ink);text-decoration-color:var(--red);text-underline-offset:3px}
+.item a:hover{color:var(--red)}
+.fod{padding:12px}
+.fod .big{font-size:15px;line-height:1.45}
+.fod button{margin-top:10px}
+button{font:500 13px "IBM Plex Sans",sans-serif;background:var(--field);color:var(--ink);border:1px solid var(--red);padding:6px 12px;cursor:pointer}
+button:hover{background:var(--red);color:#fff}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.notes{display:grid;grid-template-columns:200px 1fr;flex:1;min-height:0}
+.nl{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.nl input{border:0;border-bottom:1px solid var(--line);padding:9px 12px;font:inherit;background:transparent;width:100%}
+.nl input:focus{outline:none;background:var(--hov)}
+.list{overflow:auto;flex:1;max-height:60vh}
+.n{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.n:hover{background:var(--hov)}
+.n.on{background:var(--red);color:#fff}
+.n.on small{color:#ffd9dc}
+.n b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n small{color:var(--mut);font-size:12px}
+.ed{display:flex;flex-direction:column;min-width:0}
+.ed input,.ed textarea{border:0;background:transparent;font:inherit;color:inherit;padding:12px 14px;width:100%}
+.ed input{font:600 17px "IBM Plex Sans",sans-serif;border-bottom:1px solid var(--line)}
+.ed textarea{flex:1;resize:none;min-height:46vh;line-height:1.65}
+.ed input:focus,.ed textarea:focus{outline:none;background:var(--fieldf)}
+.tb{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--tbbg)}
+.tb button{padding:3px 9px;font-size:12px;min-width:30px}
+.tb button.on{background:var(--red);color:#fff}
+#body{flex:1;min-height:46vh;max-height:60vh;overflow:auto;padding:12px 14px;line-height:1.65;outline:none;word-break:break-word}
+#body:focus{background:var(--fieldf)}
+#body:empty::before{content:attr(data-ph);color:var(--mut)}
+#body h3{font:600 17px "Unbounded",sans-serif;margin:.6em 0 .3em}
+#body blockquote{margin:.5em 0;padding:2px 12px;border-left:3px solid var(--red);color:var(--mut)}
+#body ul,#body ol{margin:.4em 0;padding-left:1.4em}
+.contact{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.av{width:44px;height:44px;flex:none}
+.contact a{font:600 15px "IBM Plex Sans",sans-serif;color:var(--red);text-underline-offset:3px}
+.contact a:hover{color:var(--ink)}
+.contact small{display:block;color:var(--mut);font-size:12px}
+.thread{padding:8px 12px;max-height:150px;min-height:56px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.thread .empty{color:var(--mut);font-size:13px}
+.msg{align-self:flex-end;background:var(--red);color:#fff;padding:6px 10px;max-width:88%;white-space:pre-wrap;word-break:break-word}
+.msg small{display:block;opacity:.75;font-size:11px}
+.compose{display:flex;gap:8px;padding:8px 12px 6px;border-top:1px solid var(--line)}
+.compose textarea{flex:1;resize:none;height:46px;font:inherit;border:1px solid var(--line);padding:6px 8px;background:var(--field);color:var(--ink)}
+.compose textarea:focus{outline:none;border-color:var(--red);background:var(--fieldf)}
+.cst{padding:0 12px 10px;color:var(--mut);font-size:12px;min-height:22px}
+.eb{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-top:1px solid var(--line);color:var(--mut);font-size:12px}
+.cam{position:relative;aspect-ratio:4/3;background:#0d1217;overflow:hidden;margin:16px 16px 12px;border:2px solid var(--red);box-shadow:0 0 0 5px var(--ring),0 0 0 6px var(--red),0 0 26px rgba(212,32,47,.4)}
+.cam canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;pointer-events:none;color:#fff;font:500 11px "IBM Plex Sans",sans-serif;text-shadow:0 0 4px #000}
+.hud div{position:absolute}
+.hud .tl{top:10px;left:12px}.hud .tr{top:10px;right:12px;color:#ff6b78}.hud .bl{bottom:10px;left:12px}.hud .br{bottom:10px;right:12px}
+.hud .br::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff3b4b;margin-right:6px;animation:blink 1.2s infinite}
+.cam::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.16) 2px 3px);box-shadow:inset 0 0 40px rgba(0,0,0,.6);pointer-events:none}
+.hud .vf{width:22px;height:22px;border:2px solid rgba(255,255,255,.9)}
+.hud .vf.a{top:32px;left:14px;border-right:0;border-bottom:0}
+.hud .vf.b{top:32px;right:14px;border-left:0;border-bottom:0}
+.hud .vf.c{bottom:32px;left:14px;border-right:0;border-top:0}
+.hud .vf.d{bottom:32px;right:14px;border-left:0;border-top:0}
+.hud .ch{left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;background:linear-gradient(#fff,#fff) center/100% 1px no-repeat,linear-gradient(#fff,#fff) center/1px 100% no-repeat;opacity:.7}
+.log{padding:10px 12px;color:var(--mut);font-size:13px}
+.log b{color:var(--ink);font-weight:600}
+.ctl{display:flex;gap:8px;padding:0 12px 12px;flex-wrap:wrap}
+.ctl button.on{background:var(--red);color:#fff}
+@media(max-width:1100px){main{grid-template-columns:1fr 1fr}.col.mid{grid-column:1/-1;order:3}}
+@media(max-width:700px){main{grid-template-columns:1fr}.notes{grid-template-columns:1fr}.nl{border-right:0;border-bottom:1px solid var(--line)}.list{max-height:160px}.feed{max-height:50vh}}
+@media(prefers-reduced-motion:reduce){.grid,.sweep,.fog,.noise,.flash,h1 i,.hud .br::before{animation:none}.panel{transition:none}}
+</style>
+</head>
+<body>
+<div class="grid"></div><div class="fog"></div><div class="fog b"></div><canvas class="bgsnow" id="bgsnow"></canvas><div class="noise" id="noise"></div><div class="sweep"></div><div class="flash" id="flash"></div>
+<div class="app">
+<header>
+  <h1><i></i><span data-i="h1">Станция Epilogue</span></h1>
+  <div class="stat"><span><span data-i="tTime">Время</span> <b id="clock">--:--:--</b></span><span><span data-i="tOut">Снаружи</span> <b id="temp">−34 °C</b></span><span><span id="lWind" data-i="tWind">Ветер</span> <b id="wind">18 м/с</b></span><span><span data-i="tNotes">Заметок</span> <b id="cnt">0</b></span></div>
+  <div class="themes" id="themes"><div class="seg" data-k="bg"><span data-i="tBg">Фон</span><button data-v="light" data-i="bgW">Белый</button><button data-v="dark" data-i="bgB">Чёрный</button></div><div class="seg" data-k="win"><span data-i="tWin">Окна</span><button data-v="light" data-i="winW">Белые</button><button data-v="dark" data-i="winB">Чёрные</button></div><div class="seg" data-k="lang"><span data-i="tLang">Язык</span><button data-v="ru">RU</button><button data-v="uk">UA</button><button data-v="de">DE</button><button data-v="en">EN</button></div></div>
+</header>
+<main>
+  <div class="col">
+    <section class="panel" style="flex:1">
+      <div class="ph"><span class="t" data-i="feed">Лента</span> <span data-i="feedSub">факты и источники</span></div>
+      <div class="feedbar"><span id="fstat">загрузка…</span><button id="frefresh" data-i="refresh">Обновить</button></div>
+      <div class="feed" id="feed"></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><span class="t" data-i="fod">Факт дня</span> <span id="fdate"></span></div>
+      <div class="fod"><div class="big" id="fod"></div><button id="nextfact" data-i="nextFact">Другой факт</button></div>
+    </section>
+  </div>
+
+  <div class="col mid">
+    <section class="panel" style="flex:1">
+      <div class="ph"><span class="t" data-i="notesT">Заметки</span> <span><button id="add" data-i="newNote" style="padding:2px 10px">Новая заметка</button></span></div>
+      <div class="notes">
+        <div class="nl"><input id="q" data-ip="search" placeholder="Поиск по заметкам" aria-label="Поиск по заметкам"><div class="list" id="list"></div></div>
+        <div class="ed">
+          <input id="title" data-ip="titlePh" placeholder="Заголовок" aria-label="Заголовок">
+          <div class="tb" id="tb"><button data-c="bold" data-it="tBold"><b data-i="lB">Ж</b></button><button data-c="italic" data-it="tItal"><i data-i="lI">К</i></button><button data-c="underline" data-it="tUnd"><u data-i="lU">Ч</u></button><button data-c="strikeThrough" data-it="tStrk"><s data-i="lS">З</s></button><button data-c="h3" data-i="lH3" data-it="lH3">Заголовок</button><button data-c="insertUnorderedList" data-i="lUl" data-it="tUl">• Список</button><button data-c="insertOrderedList" data-i="lOl" data-it="tOl">1. Список</button><button data-c="blockquote" data-i="lQ" data-it="lQ">Цитата</button><button data-c="mark" data-i="lM" data-it="tM">Маркер</button><button data-c="removeFormat" data-i="lC" data-it="tC">Сбросить</button></div>
+          <div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Текст заметки" data-ia="bodyA" data-iph="bodyPh" data-ph="Начните писать. Заметка сохраняется сама."></div>
+          <div class="eb"><span id="meta">Сохранено в этом браузере</span><button id="del" data-i="del">Удалить заметку</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="panel">
+      <div class="ph"><span class="t" id="camT">SATEL-SES STATION 02</span> <span id="slopeEl" data-i="slope">восточный склон</span></div>
+      <div class="cam"><canvas id="cv" width="1280" height="960"></canvas>
+        <button class="uni" id="uni" data-it="uniT" data-ia="uniT" aria-pressed="false" title="Сменить вселенную" aria-label="Сменить вселенную"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><circle cx="18" cy="18" r="14.5"/><g transform="rotate(-28 18 18)"><ellipse cx="18" cy="18" rx="6.2" ry="14.5"/><ellipse cx="18" cy="18" rx="11.5" ry="14.5"/><line x1="18" y1="3.5" x2="18" y2="32.5"/><ellipse cx="18" cy="18" rx="14.5" ry="4.2"/><ellipse cx="18" cy="9.5" rx="11.7" ry="2.8"/><ellipse cx="18" cy="26.5" rx="11.7" ry="2.8"/></g></svg></button>
+        <div class="hud"><div class="vf a"></div><div class="vf b"></div><div class="vf c"></div><div class="vf d"></div><div class="ch"></div><div class="tl" id="vtl">SATEL-SES 02</div><div class="tr" id="vts">00:00:00</div><div class="bl" id="vinfo">метель, видимость 40 м</div><div class="br">REC</div></div>
+      </div>
+      <div class="ctl"><button data-w="1" class="on" data-i="b1">Метель</button><button data-w="0.35" data-i="b2">Снегопад</button><button data-w="2.2" data-i="b3">Шторм</button></div>
+      <div class="log" id="log"></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><span class="t" data-i="comms">Связь</span> <span data-i="commsSub">канал Gemini</span></div>
+      <div class="contact">
+        <svg class="av" viewBox="0 0 44 44" role="img" data-ia="avA" aria-label="Аватар без фото"><defs><clipPath id="avc"><circle cx="22" cy="22" r="21"/></clipPath></defs><circle cx="22" cy="22" r="21" fill="#f3c9cd" stroke="#d4202f" stroke-width="1.5"/><g clip-path="url(#avc)"><circle cx="22" cy="17" r="7.5" fill="#fff"/><ellipse cx="22" cy="40" rx="15" ry="11" fill="#fff"/></g></svg>
+        <div><a href="https://gemini.google.com/gem/df02381e9222/61689ce6eaa3270b" target="_blank" rel="noopener">Пролог</a><small data-i="openTab">откроется в новой вкладке</small></div>
+      </div>
+      <div class="thread" id="thread" aria-live="polite"></div>
+      <div class="compose"><textarea id="cmsg" data-ip="msgPh" placeholder="Сообщение Прологу" aria-label="Сообщение Прологу"></textarea><button id="csend" data-i="send">Отправить</button></div>
+      <div class="cst" id="cst"></div>
+    </section>
+  </div>
+</main>
+<div class="bottom">
+  <section class="panel tasks">
+    <div class="ph"><span class="t" data-i="tasks">Текущие задачи</span> <span id="tsum"></span></div>
+    <div class="tform"><input id="tname" type="text" maxlength="80" data-ip="taskPh" placeholder="Новая задача…" aria-label="Новая задача"><label class="pc"><input id="tpct" type="number" min="0" max="100" value="0" aria-label="%"><b>%</b></label><button id="tadd" data-i="taskAdd">Добавить</button></div>
+    <div class="tbody"><div class="tlist" id="tlist"></div><div class="tviz"><svg id="ring" viewBox="0 0 90 90" aria-hidden="true"></svg><svg id="cols" viewBox="0 0 120 100" aria-hidden="true"></svg></div></div>
+  </section>
+  <section class="panel timer" id="timer">
+    <div class="ph"><span class="t" data-i="timer">Таймер</span> <span id="tstate"></span></div>
+    <div class="tdisp" id="tdisp" aria-live="off">25:00</div>
+    <div class="tbar"><i id="tfill"></i></div>
+    <div class="tset"><label><input id="tmin" type="number" min="0" max="999" value="25"><span data-i="tmMin">мин</span></label><label><input id="tsec" type="number" min="0" max="59" value="0"><span data-i="tmSec">сек</span></label></div>
+    <div class="tpre" id="tpre"><button data-m="5">5</button><button data-m="15">15</button><button data-m="25">25</button><button data-m="50">50</button></div>
+    <div class="tctl"><button id="tgo" data-i="tStart">Старт</button><button id="trs" data-i="tReset">Сброс</button></div>
+  </section>
+</div>
+</div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var pad=function(n){return String(n).padStart(2,"0")};
+
+/* ---------- язык ---------- */
+var LOC={ru:"ru-RU",uk:"uk-UA",de:"de-DE",en:"en-GB"},onLang=[],curLang=null;
+var L={
+ru:{doc:"Станция Epilogue — рабочая консоль",h1:"Станция Epilogue",tTime:"Время",tOut:"Снаружи",tWind:"Ветер",tNotes:"Заметок",tBg:"Фон",bgW:"Белый",bgB:"Чёрный",tWin:"Окна",winW:"Белые",winB:"Чёрные",tLang:"Язык",feed:"Лента",feedSub:"факты и источники",refresh:"Обновить",fod:"Факт дня",nextFact:"Другой факт",notesT:"Заметки",newNote:"Новая заметка",search:"Поиск по заметкам",titlePh:"Заголовок",lB:"Ж",lI:"К",lU:"Ч",lS:"З",tBold:"Жирный (Ctrl+B)",tItal:"Курсив (Ctrl+I)",tUnd:"Подчёркнутый (Ctrl+U)",tStrk:"Зачёркнутый",lH3:"Заголовок",lUl:"• Список",lOl:"1. Список",lQ:"Цитата",lM:"Маркер",lC:"Сбросить",tUl:"Маркированный список",tOl:"Нумерованный список",tM:"Выделить цветом",tC:"Убрать форматирование",bodyPh:"Начните писать. Заметка сохраняется сама.",bodyA:"Текст заметки",edited:"Изменено",saved:"Сохранено",del:"Удалить заметку",sure:"Точно удалить?",untitled:"Без названия",wTitle:"Добро пожаловать",wBody:"Это ваша рабочая консоль.\n\n— Слева лента фактов и ссылок.\n— Здесь пишите и правьте заметки.\n— Справа камера у радиотелескопа.",slope:"восточный склон",b1:"Метель",b2:"Снегопад",b3:"Шторм",c1:"метель",c2:"снегопад",c3:"шторм",vis:"видимость",uM:"м",uS:"м/с",logLbl:"Журнал:",comms:"Связь",commsSub:"канал Gemini",openTab:"откроется в новой вкладке",avA:"Аватар без фото",noMsg:"Сообщений пока нет. Напишите Прологу ниже.",msgPh:"Сообщение Прологу",send:"Отправить",st1:"Окно Пролога открыто. Вставьте сообщение туда.",st2:"Текст скопирован, окно Пролога открыто. Вставьте и отправьте.",loading:"загрузка…",updating:"обновляю…",noconn:"нет связи · показана сохранённая лента",upd:"обновлено",srcN:"источников",now:"сейчас",agoMin:"% мин назад",agoH:"% ч назад",agoD:"% дн назад",tagSrc:"Источник",tagFact:"Факт",tagDay:"В этот день",tagApod:"NASA · снимок дня"},
+uk:{doc:"Станція Epilogue — робоча консоль",h1:"Станція Epilogue",tTime:"Час",tOut:"Надворі",tWind:"Вітер",tNotes:"Нотаток",tBg:"Тло",bgW:"Білий",bgB:"Чорний",tWin:"Вікна",winW:"Білі",winB:"Чорні",tLang:"Мова",feed:"Стрічка",feedSub:"факти й джерела",refresh:"Оновити",fod:"Факт дня",nextFact:"Інший факт",notesT:"Нотатки",newNote:"Нова нотатка",search:"Пошук по нотатках",titlePh:"Заголовок",lB:"Ж",lI:"К",lU:"П",lS:"З",tBold:"Жирний (Ctrl+B)",tItal:"Курсив (Ctrl+I)",tUnd:"Підкреслений (Ctrl+U)",tStrk:"Закреслений",lH3:"Заголовок",lUl:"• Список",lOl:"1. Список",lQ:"Цитата",lM:"Маркер",lC:"Скинути",tUl:"Маркований список",tOl:"Нумерований список",tM:"Виділити кольором",tC:"Прибрати форматування",bodyPh:"Почніть писати. Нотатка зберігається сама.",bodyA:"Текст нотатки",edited:"Змінено",saved:"Збережено",del:"Видалити нотатку",sure:"Точно видалити?",untitled:"Без назви",wTitle:"Ласкаво просимо",wBody:"Це ваша робоча консоль.\n\n— Ліворуч стрічка фактів і посилань.\n— Тут пишіть і редагуйте нотатки.\n— Праворуч камера біля радіотелескопа.",slope:"східний схил",b1:"Завірюха",b2:"Снігопад",b3:"Шторм",c1:"завірюха",c2:"снігопад",c3:"шторм",vis:"видимість",uM:"м",uS:"м/с",logLbl:"Журнал:",comms:"Зв’язок",commsSub:"канал Gemini",openTab:"відкриється в новій вкладці",avA:"Аватар без фото",noMsg:"Повідомлень поки немає. Напишіть Прологу нижче.",msgPh:"Повідомлення Прологу",send:"Надіслати",st1:"Вікно Пролога відкрито. Вставте повідомлення туди.",st2:"Текст скопійовано, вікно Пролога відкрито. Вставте й надішліть.",loading:"завантаження…",updating:"оновлюю…",noconn:"немає зв’язку · показано збережену стрічку",upd:"оновлено",srcN:"джерел",now:"щойно",agoMin:"% хв тому",agoH:"% год тому",agoD:"% дн. тому",tagSrc:"Джерело",tagFact:"Факт",tagDay:"Цього дня",tagApod:"NASA · знімок дня",
+logs:["Датчики вітру в нормі.","Генератор: навантаження 62 %.","Антена: азимут 214°, стеження.","Видимість падає.","Чаша вкрита памороззю, обігрів увімкнено.","Прийом сигналу стабільний."],
+facts:["Мед не псується: у гробницях Єгипту знаходили їстівний мед віком у тисячі років.","На Венері доба довша за рік: вона обертається навколо осі повільніше, ніж обходить Сонце.","Одна чайна ложка речовини нейтронної зірки важить більше, ніж гора.","Людська ДНК приблизно на 60 % збігається з ДНК банана за набором генів.","Антарктична станція «Восток» стоїть над величезним підлідовиковим озером.","Блискавка нагріває повітря навколо до температури приблизно в п’ять разів вищої, ніж на поверхні Сонця.","Вомбати роблять кубічні какашки: єдина відома така тварина.","Перший комп’ютерний «баг» — справжня міль, що застрягла в реле Harvard Mark II у 1947 році."],
+feed:["Дослідження Anthropic: публікації про інтерпретованість і безпеку ШІ","Блог Anthropic: новини й анонси","arXiv: свіжі препринти з інформатики","Nature: новини науки","В Антарктиді міститься близько 90 % усього льоду на Землі.","Сніг здається білим, бо кристали розсіюють усе видиме світло однаково.","На станції «Восток» зафіксовано найнижчу температуру на Землі: −89,2 °C (1983).","Восьминоги мають три серця й блакитну кров.","Світло Сонця йде до Землі близько 8 хвилин 20 секунд.","Quanta Magazine: математика й фізика простою мовою","Антарктида — найсухіша й найвітряніша пустеля планети.","NASA Science: місії та відкриття"]},
+de:{doc:"Station Epilogue — Arbeitskonsole",h1:"Station Epilogue",tTime:"Zeit",tOut:"Draußen",tWind:"Wind",tNotes:"Notizen",tBg:"Hintergrund",bgW:"Weiß",bgB:"Schwarz",tWin:"Fenster",winW:"Weiß",winB:"Schwarz",tLang:"Sprache",feed:"Feed",feedSub:"Fakten und Quellen",refresh:"Aktualisieren",fod:"Fakt des Tages",nextFact:"Anderer Fakt",notesT:"Notizen",newNote:"Neue Notiz",search:"Notizen durchsuchen",titlePh:"Titel",lB:"F",lI:"K",lU:"U",lS:"D",tBold:"Fett (Strg+B)",tItal:"Kursiv (Strg+I)",tUnd:"Unterstrichen (Strg+U)",tStrk:"Durchgestrichen",lH3:"Überschrift",lUl:"• Liste",lOl:"1. Liste",lQ:"Zitat",lM:"Marker",lC:"Zurücksetzen",tUl:"Aufzählung",tOl:"Nummerierte Liste",tM:"Farbig markieren",tC:"Formatierung entfernen",bodyPh:"Fang an zu schreiben. Die Notiz speichert sich selbst.",bodyA:"Notiztext",edited:"Geändert",saved:"Gespeichert",del:"Notiz löschen",sure:"Wirklich löschen?",untitled:"Ohne Titel",wTitle:"Willkommen",wBody:"Das ist deine Arbeitskonsole.\n\n— Links der Feed mit Fakten und Links.\n— Hier schreibst und bearbeitest du Notizen.\n— Rechts die Kamera am Radioteleskop.",slope:"Osthang",b1:"Schneesturm",b2:"Schneefall",b3:"Sturm",c1:"Schneesturm",c2:"Schneefall",c3:"Sturm",vis:"Sicht",uM:"m",uS:"m/s",logLbl:"Logbuch:",comms:"Funk",commsSub:"Gemini-Kanal",openTab:"öffnet sich in neuem Tab",avA:"Avatar ohne Foto",noMsg:"Noch keine Nachrichten. Schreib unten an Prolog.",msgPh:"Nachricht an Prolog",send:"Senden",st1:"Prolog-Fenster geöffnet. Füge die Nachricht dort ein.",st2:"Text kopiert, Prolog-Fenster geöffnet. Einfügen und senden.",loading:"lädt…",updating:"aktualisiere…",noconn:"keine Verbindung · gespeicherter Feed angezeigt",upd:"aktualisiert",srcN:"Quellen",now:"gerade eben",agoMin:"vor % Min.",agoH:"vor % Std.",agoD:"vor % Tg.",tagSrc:"Quelle",tagFact:"Fakt",tagDay:"An diesem Tag",tagApod:"NASA · Bild des Tages",
+logs:["Windsensoren normal.","Generator: Last 62 %.","Antenne: Azimut 214°, Nachführung.","Sicht nimmt ab.","Schüssel vereist, Heizung läuft.","Signalempfang stabil."],
+facts:["Honig verdirbt nicht: In ägyptischen Gräbern fand man noch essbaren Honig, tausende Jahre alt.","Auf der Venus ist ein Tag länger als ein Jahr: Sie dreht sich langsamer um sich selbst, als sie die Sonne umrundet.","Ein Teelöffel Neutronenstern-Materie wiegt mehr als ein Berg.","Die menschliche DNA stimmt in etwa 60 % der Gene mit der einer Banane überein.","Die Station Wostok in der Antarktis steht über einem riesigen See unter dem Eis.","Ein Blitz erhitzt die Luft um sich auf etwa das Fünffache der Temperatur der Sonnenoberfläche.","Wombats produzieren würfelförmigen Kot: das einzige bekannte Tier dazu.","Der erste Computer-„Bug“ war eine echte Motte, die 1947 in einem Relais der Harvard Mark II steckte."],
+feed:["Anthropic-Forschung: Veröffentlichungen zu Interpretierbarkeit und KI-Sicherheit","Anthropic-Blog: Neuigkeiten und Ankündigungen","arXiv: aktuelle Preprints zur Informatik","Nature: Wissenschaftsnachrichten","In der Antarktis liegen etwa 90 % des gesamten Eises der Erde.","Schnee wirkt weiß, weil die Kristalle alles sichtbare Licht gleichmäßig streuen.","An der Station Wostok wurde die tiefste Temperatur der Erde gemessen: −89,2 °C (1983).","Kraken haben drei Herzen und blaues Blut.","Das Sonnenlicht braucht etwa 8 Minuten und 20 Sekunden bis zur Erde.","Quanta Magazine: Mathematik und Physik leicht erklärt","Die Antarktis ist die trockenste und windigste Wüste des Planeten.","NASA Science: Missionen und Entdeckungen"]},
+en:{doc:"Epilogue Station — work console",h1:"Epilogue Station",tTime:"Time",tOut:"Outside",tWind:"Wind",tNotes:"Notes",tBg:"Background",bgW:"White",bgB:"Black",tWin:"Windows",winW:"White",winB:"Black",tLang:"Language",feed:"Feed",feedSub:"facts and sources",refresh:"Refresh",fod:"Fact of the day",nextFact:"Another fact",notesT:"Notes",newNote:"New note",search:"Search notes",titlePh:"Title",lB:"B",lI:"I",lU:"U",lS:"S",tBold:"Bold (Ctrl+B)",tItal:"Italic (Ctrl+I)",tUnd:"Underline (Ctrl+U)",tStrk:"Strikethrough",lH3:"Heading",lUl:"• List",lOl:"1. List",lQ:"Quote",lM:"Highlight",lC:"Clear",tUl:"Bulleted list",tOl:"Numbered list",tM:"Highlight with color",tC:"Remove formatting",bodyPh:"Start writing. The note saves itself.",bodyA:"Note text",edited:"Edited",saved:"Saved",del:"Delete note",sure:"Really delete?",untitled:"Untitled",wTitle:"Welcome",wBody:"This is your work console.\n\n— On the left: a feed of facts and links.\n— Here: write and edit notes.\n— On the right: the camera at the radio telescope.",slope:"east slope",b1:"Blizzard",b2:"Snowfall",b3:"Storm",c1:"blizzard",c2:"snowfall",c3:"storm",vis:"visibility",uM:"m",uS:"m/s",logLbl:"Log:",comms:"Comms",commsSub:"Gemini channel",openTab:"opens in a new tab",avA:"Avatar without photo",noMsg:"No messages yet. Write to Prolog below.",msgPh:"Message to Prolog",send:"Send",st1:"Prolog window opened. Paste the message there.",st2:"Text copied, Prolog window opened. Paste and send.",loading:"loading…",updating:"updating…",noconn:"offline · showing saved feed",upd:"updated",srcN:"sources",now:"just now",agoMin:"% min ago",agoH:"% h ago",agoD:"% d ago",tagSrc:"Source",tagFact:"Fact",tagDay:"On this day",tagApod:"NASA · picture of the day",
+logs:["Wind sensors nominal.","Generator: load 62%.","Antenna: azimuth 214°, tracking.","Visibility dropping.","Dish is frosted over, heater on.","Signal reception stable."],
+facts:["Honey never spoils: edible honey thousands of years old has been found in Egyptian tombs.","A day on Venus is longer than its year: it spins slower than it orbits the Sun.","A teaspoon of neutron star material would weigh more than a mountain.","Human DNA matches a banana’s in roughly 60% of genes.","Vostok Station in Antarctica sits above a huge subglacial lake.","Lightning heats the surrounding air to about five times the temperature of the Sun’s surface.","Wombats produce cube-shaped droppings: the only known animal to do so.","The first computer “bug” was a real moth stuck in a Harvard Mark II relay in 1947."],
+feed:["Anthropic Research: publications on interpretability and AI safety","Anthropic News: updates and announcements","arXiv: fresh computer science preprints","Nature: science news","Antarctica holds about 90% of all the ice on Earth.","Snow looks white because its crystals scatter all visible light equally.","Vostok Station recorded the lowest temperature on Earth: −89.2 °C (1983).","Octopuses have three hearts and blue blood.","Sunlight takes about 8 minutes and 20 seconds to reach Earth.","Quanta Magazine: math and physics explained plainly","Antarctica is the driest and windiest desert on the planet.","NASA Science: missions and discoveries"]}
+};
+Object.assign(L.ru,{uniT:"Сменить вселенную",slopeG:"кольцо 7",tWindG:"Вращение",uRpm:"об/мин",bG1:"Обзор",bG2:"Дрейф",bG3:"Разгон",gI:"структура стабильна",
+logsG:["Вращение стабильно.","Сигнальные огни: штатный режим.","Герметичность секции 14: норма.","Фоновое излучение: 2,7 K.","Микрометеориты: попаданий нет.","Телеметрия: пакет принят."],
+factsG:["Возраст Вселенной оценивается примерно в 13,8 млрд лет.","Обычное вещество составляет лишь около 5 % полной массы-энергии Вселенной, остальное — тёмная материя и тёмная энергия.","Температура реликтового излучения — около 2,7 K.","Цилиндр О’Нилла — концепция вращающегося поселения, где центробежная сила заменяет гравитацию.","Чайная ложка вещества нейтронной звезды весила бы порядка миллиарда тонн.","Сутки на Венере длиннее её года.","В Млечном Пути, по оценкам, сотни миллиардов звёзд.","Первую гравитационную волну (GW150914) зарегистрировали в сентябре 2015 года."],
+feedG:["arXiv astro-ph: новые работы по астрофизике и космологии","arXiv hep-th: теоретическая физика высоких энергий","Nature Astronomy: журнал о космосе","NASA Science: астрофизика"]});
+Object.assign(L.uk,{uniT:"Змінити всесвіт",slopeG:"кільце 7",tWindG:"Обертання",uRpm:"об/хв",bG1:"Огляд",bG2:"Дрейф",bG3:"Розгін",gI:"структура стабільна",
+logsG:["Обертання стабільне.","Сигнальні вогні: штатний режим.","Герметичність секції 14: норма.","Фонове випромінювання: 2,7 K.","Мікрометеорити: влучань немає.","Телеметрія: пакет прийнято."],
+factsG:["Вік Всесвіту оцінюють приблизно у 13,8 млрд років.","Звичайна речовина становить лише близько 5 % повної маси-енергії Всесвіту, решта — темна матерія й темна енергія.","Температура реліктового випромінювання — близько 2,7 K.","Циліндр О’Нілла — концепція обертового поселення, де відцентрова сила замінює гравітацію.","Чайна ложка речовини нейтронної зірки важила б порядку мільярда тонн.","Доба на Венері довша за її рік.","У Чумацькому Шляху, за оцінками, сотні мільярдів зір.","Першу гравітаційну хвилю (GW150914) зареєстрували у вересні 2015 року."],
+feedG:["arXiv astro-ph: нові праці з астрофізики та космології","arXiv hep-th: теоретична фізика високих енергій","Nature Astronomy: журнал про космос","NASA Science: астрофізика"]});
+Object.assign(L.de,{uniT:"Universum wechseln",slopeG:"Ring 7",tWindG:"Rotation",uRpm:"U/min",bG1:"Überblick",bG2:"Drift",bG3:"Beschleunigung",gI:"Struktur stabil",
+logsG:["Rotation stabil.","Signalfeuer: Normalbetrieb.","Dichtigkeit Sektion 14: normal.","Hintergrundstrahlung: 2,7 K.","Mikrometeoriten: keine Einschläge.","Telemetrie: Paket empfangen."],
+factsG:["Das Alter des Universums wird auf etwa 13,8 Milliarden Jahre geschätzt.","Gewöhnliche Materie macht nur etwa 5 % der gesamten Masse-Energie des Universums aus, der Rest ist dunkle Materie und dunkle Energie.","Die kosmische Hintergrundstrahlung hat eine Temperatur von etwa 2,7 K.","Ein O’Neill-Zylinder ist ein rotierendes Weltraumhabitat, in dem die Zentrifugalkraft die Schwerkraft ersetzt.","Ein Teelöffel Neutronensternmaterie würde etwa eine Milliarde Tonnen wiegen.","Ein Tag auf der Venus ist länger als ihr Jahr.","Die Milchstraße enthält schätzungsweise hunderte Milliarden Sterne.","Die erste Gravitationswelle (GW150914) wurde im September 2015 gemessen."],
+feedG:["arXiv astro-ph: neue Arbeiten zu Astrophysik und Kosmologie","arXiv hep-th: theoretische Hochenergiephysik","Nature Astronomy: Fachjournal zum Weltraum","NASA Science: Astrophysik"]});
+Object.assign(L.en,{uniT:"Switch universe",slopeG:"ring 7",tWindG:"Spin",uRpm:"rpm",bG1:"Overview",bG2:"Drift",bG3:"Boost",gI:"structure stable",
+logsG:["Rotation stable.","Beacon lights: nominal.","Section 14 seal: nominal.","Background radiation: 2.7 K.","Micrometeorites: no impacts.","Telemetry: packet received."],
+factsG:["The universe is estimated to be about 13.8 billion years old.","Ordinary matter makes up only about 5% of the universe’s total mass-energy; the rest is dark matter and dark energy.","The cosmic microwave background has a temperature of about 2.7 K.","An O’Neill cylinder is a concept for a rotating space habitat where centrifugal force replaces gravity.","A teaspoon of neutron star material would weigh on the order of a billion tonnes.","A day on Venus is longer than its year.","The Milky Way is estimated to contain hundreds of billions of stars.","The first gravitational wave (GW150914) was detected in September 2015."],
+feedG:["arXiv astro-ph: new papers in astrophysics and cosmology","arXiv hep-th: high-energy theoretical physics","Nature Astronomy: journal on space science","NASA Science: astrophysics"]});
+Object.assign(L.ru,{tasks:"Текущие задачи",tasksN:"задач:",taskPh:"Новая задача…",taskAdd:"Добавить",taskEmpty:"Задач пока нет. Добавьте первую выше.",taskDel:"Удалить задачу",timer:"Таймер",tmMin:"мин",tmSec:"сек",tStart:"Старт",tPause:"Пауза",tResume:"Продолжить",tReset:"Сброс",tReady:"готов",tRun:"идёт отсчёт",tPaused:"пауза",tDone:"время вышло!"});
+Object.assign(L.uk,{tasks:"Поточні завдання",tasksN:"завдань:",taskPh:"Нове завдання…",taskAdd:"Додати",taskEmpty:"Завдань поки немає. Додайте перше вище.",taskDel:"Видалити завдання",timer:"Таймер",tmMin:"хв",tmSec:"с",tStart:"Старт",tPause:"Пауза",tResume:"Продовжити",tReset:"Скинути",tReady:"готовий",tRun:"іде відлік",tPaused:"пауза",tDone:"час вийшов!"});
+Object.assign(L.de,{tasks:"Aktuelle Aufgaben",tasksN:"Aufgaben:",taskPh:"Neue Aufgabe…",taskAdd:"Hinzufügen",taskEmpty:"Noch keine Aufgaben. Füge oben die erste hinzu.",taskDel:"Aufgabe löschen",timer:"Timer",tmMin:"Min",tmSec:"Sek",tStart:"Start",tPause:"Pause",tResume:"Weiter",tReset:"Zurücksetzen",tReady:"bereit",tRun:"läuft",tPaused:"pausiert",tDone:"Zeit abgelaufen!"});
+Object.assign(L.en,{tasks:"Current tasks",tasksN:"tasks:",taskPh:"New task…",taskAdd:"Add",taskEmpty:"No tasks yet. Add the first one above.",taskDel:"Delete task",timer:"Timer",tmMin:"min",tmSec:"sec",tStart:"Start",tPause:"Pause",tResume:"Resume",tReset:"Reset",tReady:"ready",tRun:"running",tPaused:"paused",tDone:"time’s up!"});
+Object.assign(L.ru,{slopeY:"???",bY1:"Бриз",bY2:"Штиль",bY3:"Порыв",gY:"золотой час",tagRand:"Случайная статья",
+logsY:["Трава шепчет на частоте, которой нет.","Будка стоит. Будка всегда стояла.","Одуванчиков стало больше. Мы не считали.","Дверь будки приоткрыта на один вдох.","Ветер пришёл с той стороны, где нет сторон.","Сигнал: ???"],
+factsY:["Если долго идти вдоль горизонта, он остаётся таким же далёким.","Тишина — это тоже звук, просто очень терпеливый.","Каждое «потом» когда-то было «сейчас», которое мы не заметили.","У каждой двери есть вторая сторона, даже если её никто не видел.","Ветер не знает, что он ветер. Он просто идёт.","Карта — это разговор, а не территория.","Одуванчик — это сотни крошечных цветков, собравшихся в один.","Пустое место на чертеже иногда важнее линий вокруг."],
+feedY:["Aeon: эссе о смысле, времени и странном","The Marginalian: заметки о книгах, красоте и мышлении","Colossal: искусство, которое трудно назвать одним словом","Википедия: случайная статья — шаг в неизвестное"]});
+Object.assign(L.uk,{slopeY:"???",bY1:"Бриз",bY2:"Штиль",bY3:"Порив",gY:"золота година",tagRand:"Випадкова стаття",
+logsY:["Трава шепоче на частоті, якої немає.","Будка стоїть. Будка завжди стояла.","Кульбаб побільшало. Ми не рахували.","Двері будки причинені на один подих.","Вітер прийшов із боку, де немає сторін.","Сигнал: ???"],
+factsY:["Якщо довго йти вздовж горизонту, він лишається таким самим далеким.","Тиша — це теж звук, просто дуже терплячий.","Кожне «потім» колись було «зараз», яке ми не помітили.","У кожних дверей є другий бік, навіть якщо його ніхто не бачив.","Вітер не знає, що він вітер. Він просто йде.","Мапа — це розмова, а не територія.","Кульбаба — це сотні крихітних квіточок, зібраних в одну.","Порожнє місце на кресленні іноді важливіше за лінії навколо."],
+feedY:["Aeon: есеї про сенс, час і дивне","The Marginalian: нотатки про книжки, красу й мислення","Colossal: мистецтво, яке важко назвати одним словом","Вікіпедія: випадкова стаття — крок у невідоме"]});
+Object.assign(L.de,{slopeY:"???",bY1:"Brise",bY2:"Flaute",bY3:"Böe",gY:"Goldene Stunde",tagRand:"Zufälliger Artikel",
+logsY:["Das Gras flüstert auf einer Frequenz, die es nicht gibt.","Die Hütte steht. Die Hütte stand schon immer.","Es sind mehr Löwenzahn geworden. Wir haben nicht gezählt.","Die Tür der Hütte steht einen Atemzug weit offen.","Der Wind kam von dort, wo es keine Richtungen gibt.","Signal: ???"],
+factsY:["Wer lange am Horizont entlanggeht, dem bleibt er genauso fern.","Stille ist auch ein Klang, nur ein sehr geduldiger.","Jedes „Später“ war einmal ein „Jetzt“, das wir nicht bemerkt haben.","Jede Tür hat eine zweite Seite, auch wenn sie niemand gesehen hat.","Der Wind weiß nicht, dass er Wind ist. Er geht einfach.","Eine Karte ist ein Gespräch, nicht das Gelände.","Ein Löwenzahn besteht aus hunderten winziger Blüten, die sich zu einer vereinen.","Die leere Stelle auf der Zeichnung ist manchmal wichtiger als die Linien ringsum."],
+feedY:["Aeon: Essays über Sinn, Zeit und Seltsames","The Marginalian: Notizen über Bücher, Schönheit und Denken","Colossal: Kunst, die sich schwer in ein Wort fassen lässt","Wikipedia: zufälliger Artikel — ein Schritt ins Unbekannte"]});
+Object.assign(L.en,{slopeY:"???",bY1:"Breeze",bY2:"Calm",bY3:"Gust",gY:"golden hour",tagRand:"Random article",
+logsY:["The grass whispers at a frequency that doesn’t exist.","The booth stands. The booth always stood.","There are more dandelions now. We didn’t count.","The booth door is open one breath wide.","The wind came from where there are no directions.","Signal: ???"],
+factsY:["Walk along the horizon long enough and it stays just as far away.","Silence is a sound too, just a very patient one.","Every “later” was once a “now” we didn’t notice.","Every door has a second side, even if nobody has seen it.","The wind doesn’t know it’s the wind. It just goes.","A map is a conversation, not the territory.","A dandelion is hundreds of tiny flowers gathered into one.","The empty space on a drawing is sometimes more important than the lines around it."],
+feedY:["Aeon: essays on meaning, time and the strange","The Marginalian: notes on books, beauty and thinking","Colossal: art that’s hard to sum up in one word","Wikipedia: random article — a step into the unknown"]});
+function tr(k){return(L[th.lang]&&L[th.lang][k])||L.ru[k]||k}
+function applyLang(){if(curLang===th.lang)return;curLang=th.lang;document.documentElement.lang=th.lang;document.title=tr("doc");
+ document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=tr(e.dataset.i)});
+ document.querySelectorAll("[data-ip]").forEach(function(e){var s=tr(e.dataset.ip);e.placeholder=s;e.setAttribute("aria-label",s)});
+ document.querySelectorAll("[data-it]").forEach(function(e){e.title=tr(e.dataset.it)});
+ document.querySelectorAll("[data-iph]").forEach(function(e){e.setAttribute("data-ph",tr(e.dataset.iph))});
+ document.querySelectorAll("[data-ia]").forEach(function(e){e.setAttribute("aria-label",tr(e.dataset.ia))});
+ onLang.forEach(function(f){f()})}
+/* ---------- тема ---------- */
+var TK="polus-theme-v1",th={bg:"light",win:"light",lang:"ru",uni:"r"};
+var stEl=document.querySelector("style"),CSS0=stEl.textContent,curUni=null,onUni=[];
+function swapRG(css){return css.replace(/#([0-9a-fA-F]{6})\b/g,function(m,h){return"#"+h.slice(2,4)+h.slice(0,2)+h.slice(4)}).replace(/rgba?\((\d+)(\s*,\s*)(\d+)/g,function(m,r,s,g){return m.replace(r+s+g,g+s+r)})}
+function goldCss(css){var f=function(r,g,b){var d=Math.max(0,r-(g+b)/2);return[Math.min(255,r+.1*d),Math.min(255,g+.69*d),Math.max(0,b-.157*d)]};
+ return css.replace(/#([0-9a-fA-F]{6})\b/g,function(m,h){var c=f(parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4),16));return"#"+c.map(function(v){return("0"+Math.round(v).toString(16)).slice(-2)}).join("")}).replace(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g,function(m,r,g,b){var c=f(+r,+g,+b);return m.slice(0,m.indexOf("(")+1)+c.map(function(v){return Math.round(v)}).join(",")})}
+function applyUni(){if(curUni===th.uni)return;var first=curUni===null,u=th.uni,g=u==="g",y=u==="y";curUni=u;
+ stEl.textContent=g?swapRG(CSS0):y?goldCss(CSS0):CSS0;document.documentElement.dataset.uni=th.uni;
+ var ac=document.querySelector(".av > circle");if(ac){ac.setAttribute("fill",g?"#c9f3cd":y?"#f7e5c7":"#f3c9cd");ac.setAttribute("stroke",g?"#20d42f":y?"#e59714":"#d4202f")}
+ $("#camT").textContent=g?"SUB. STRUCTURE: G-619":y?"???":"SATEL-SES STATION 02";$("#vtl").textContent=g?"G-619":y?"???":"SATEL-SES 02";
+ var sl=$("#slopeEl");sl.dataset.i=g?"slopeG":y?"slopeY":"slope";sl.textContent=tr(sl.dataset.i);
+ var lw=$("#lWind");lw.dataset.i=g?"tWindG":"tWind";lw.textContent=tr(lw.dataset.i);
+ document.querySelectorAll(".ctl button").forEach(function(e,i){e.dataset.i=(g?"bG":y?"bY":"b")+(i+1);e.textContent=tr(e.dataset.i)});
+ var bt=$("#uni");var on=u!=="r";bt.classList.toggle("on",on);bt.setAttribute("aria-pressed",on);
+ if(!first){var f=$("#flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
+ onUni.forEach(function(fn){fn()})}
+try{var s0=JSON.parse(localStorage.getItem(TK));if(s0){th.bg=s0.bg==="dark"?"dark":"light";th.win=s0.win==="dark"?"dark":"light";if(s0.lang&&L[s0.lang])th.lang=s0.lang;th.uni=s0.uni==="g"||s0.uni==="y"?s0.uni:"r"}}catch(e){}
+function applyTheme(){var h=document.documentElement;h.dataset.bg=th.bg;h.dataset.win=th.win;applyLang();applyUni();
+ document.querySelectorAll(".seg").forEach(function(s){s.querySelectorAll("button").forEach(function(b){var on=th[s.dataset.k]===b.dataset.v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})});
+ try{localStorage.setItem(TK,JSON.stringify(th))}catch(e){}}
+document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){th[b.parentNode.dataset.k]=b.dataset.v;applyTheme()}});
+$("#uni").onclick=function(){th.uni={r:"g",g:"y",y:"r"}[th.uni];applyTheme()};
+applyTheme();
+/* ---------- лента ---------- */
+var FEED=[
+ ["Источник","Исследования Anthropic: публикации об интерпретируемости и безопасности ИИ","https://www.anthropic.com/research"],
+ ["Источник","Блог Anthropic: новости и анонсы","https://www.anthropic.com/news"],
+ ["Источник","arXiv: свежие препринты по информатике","https://arxiv.org/list/cs.AI/recent"],
+ ["Источник","Nature: новости науки","https://www.nature.com/news"],
+ ["Факт","В Антарктиде находится около 90 % всего льда на Земле."],
+ ["Факт","Снег кажется белым, потому что кристаллы рассеивают весь видимый свет одинаково."],
+ ["Факт","На станции «Восток» зафиксирована самая низкая температура на Земле: −89,2 °C (1983)."],
+ ["Факт","Осьминоги имеют три сердца и голубую кровь."],
+ ["Факт","Свет Солнца идёт до Земли около 8 минут 20 секунд."],
+ ["Источник","Quanta Magazine: математика и физика простым языком","https://www.quantamagazine.org"],
+ ["Факт","Антарктида — самая сухая и ветреная пустыня планеты."],
+ ["Источник","NASA Science: миссии и открытия","https://science.nasa.gov"]
+];
+L.ru.feed=FEED.map(function(f){return f[1]});
+var feed=$("#feed"),lastRef=0;function fk(){return"polus-feed-v2-"+th.lang+(th.uni==="r"?"":"-"+th.uni)}
+function staticItems(){if(th.uni==="y"){var D0=L[th.lang],U0=["https://aeon.co","https://www.themarginalian.org","https://www.thisiscolossal.com","https://"+th.lang+".wikipedia.org/wiki/Special:Random"];
+  return D0.feedY.map(function(t,i){return{tag:tr("tagSrc"),text:t,url:U0[i]}}).concat(D0.factsY.slice(0,4).map(function(t){return{tag:tr("tagFact"),text:t}}))}
+ if(th.uni==="g"){var D=L[th.lang],U=["https://arxiv.org/list/astro-ph/recent","https://arxiv.org/list/hep-th/recent","https://www.nature.com/natastron/","https://science.nasa.gov/astrophysics/"];
+  return D.feedG.map(function(t,i){return{tag:tr("tagSrc"),text:t,url:U[i]}}).concat(D.factsG.slice(0,4).map(function(t){return{tag:tr("tagFact"),text:t}}))}
+ return FEED.map(function(f,i){return{tag:f[2]?tr("tagSrc"):tr("tagFact"),text:L[th.lang].feed[i],url:f[2]}})}
+function ago(ts){var m=Math.round((Date.now()-ts)/6e4);if(m<1)return tr("now");if(m<60)return tr("agoMin").replace("%",m);var h=Math.round(m/60);if(h<24)return tr("agoH").replace("%",h);return tr("agoD").replace("%",Math.round(h/24))}
+function paint(items){feed.innerHTML="";items.forEach(function(f){
+ var d=document.createElement("div");d.className="item";
+ var s=document.createElement("small");s.textContent=f.tag;
+ if(f.ts){var i=document.createElement("i");i.textContent=" · "+ago(f.ts);s.appendChild(i)}
+ var p=document.createElement("p");
+ if(f.url&&f.url.indexOf("http")===0){var a=document.createElement("a");a.href=f.url;a.target="_blank";a.rel="noopener";a.textContent=f.text;p.appendChild(a)}else p.textContent=f.text;
+ d.appendChild(s);d.appendChild(p);feed.appendChild(d)})}
+function tget(u,type){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},8000);
+ return fetch(u,ac?{signal:ac.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return type==="text"?r.text():r.json()})}
+function parseXml(txt,tag,n){var x=new DOMParser().parseFromString(txt,"text/xml"),out=[];
+ Array.prototype.slice.call(x.querySelectorAll("item,entry"),0,n).forEach(function(it){
+  var q=function(s){var e=it.querySelector(s);return e?e.textContent.trim():""};
+  var le=it.querySelector("link"),link=q("link")||(le&&le.getAttribute("href"))||"";
+  var ts=Date.parse(q("pubDate")||q("published")||q("updated"))||0;
+  out.push({tag:tag,text:q("title"),url:link,ts:ts})});return out}
+function sources(){var d=new Date(),y=d.getFullYear(),mo=pad(d.getMonth()+1),dd=pad(d.getDate());
+ var rss=function(u,tag,n){return tget(u,"text").then(function(t){return parseXml(t,tag,n)})};
+ var j2=function(u,tag,n){return tget("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(u),"json").then(function(r){return(r.items||[]).slice(0,n).map(function(i){return{tag:tag,text:i.title,url:i.link,ts:Date.parse((i.pubDate||"").replace(" ","T")+"Z")||0}})})};
+ var gh="https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/";
+ var rnd=function(){return tget("https://"+th.lang+".wikipedia.org/api/rest_v1/page/random/summary","json").then(function(r){var u=r.content_urls&&r.content_urls.desktop&&r.content_urls.desktop.page;return[{tag:tr("tagRand"),text:r.title+(r.description?" — "+r.description:""),url:u,ts:0}]})};
+ if(th.uni==="y")return[j2("https://aeon.co/feed.rss","Aeon",4),j2("https://www.themarginalian.org/feed/","The Marginalian",3),j2("https://www.thisiscolossal.com/feed/","Colossal",3),rnd(),rnd(),rnd()];
+ if(th.uni==="g")return[
+  j2("https://rss.arxiv.org/rss/astro-ph.CO","arXiv astro-ph.CO",4),
+  j2("https://rss.arxiv.org/rss/astro-ph.EP","arXiv astro-ph.EP",3),
+  j2("https://rss.arxiv.org/rss/gr-qc","arXiv gr-qc",3),
+  j2("https://www.nature.com/natastron.rss","Nature Astronomy",4),
+  j2("https://phys.org/rss-feed/space-news/","Phys.org · Space",4),
+  j2("https://www.quantamagazine.org/feed/","Quanta",3),
+  tget("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY","json").then(function(r){return[{tag:tr("tagApod"),text:r.title,url:"https://apod.nasa.gov/apod/astropix.html",ts:Date.parse(r.date)||0}]})
+ ];
+ return[
+  rss(gh+"feed_anthropic_news.xml","Anthropic",5),
+  rss(gh+"feed_anthropic_research.xml","Anthropic Research",4),
+  j2("https://www.nature.com/nature.rss","Nature",4),
+  j2("https://www.quantamagazine.org/feed/","Quanta",3),
+  j2("https://www.nasa.gov/feed/","NASA",3),
+  j2("https://rss.arxiv.org/rss/cs.AI","arXiv cs.AI",3),
+  tget("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY","json").then(function(r){return[{tag:tr("tagApod"),text:r.title,url:"https://apod.nasa.gov/apod/astropix.html",ts:Date.parse(r.date)||0}]}),
+  tget("https://"+th.lang+".wikipedia.org/api/rest_v1/feed/featured/"+y+"/"+mo+"/"+dd,"json").then(function(r){return(r.onthisday||[]).sort(function(){return Math.random()-.5}).slice(0,4).map(function(e){var pg=e.pages&&e.pages[0],u=pg&&pg.content_urls&&pg.content_urls.desktop&&pg.content_urls.desktop.page;return{tag:tr("tagDay")+" · "+e.year,text:e.text,url:u,ts:0}})})
+ ]}
+function merge(arrs){var all=[].concat.apply([],arrs).filter(function(x){return x&&x.text});
+ var dated=all.filter(function(x){return x.ts}).sort(function(a,b){return b.ts-a.ts}),und=all.filter(function(x){return !x.ts});
+ und=und.concat(facts().slice().sort(function(){return Math.random()-.5}).slice(0,3).map(function(t){return{tag:tr("tagFact"),text:t}})).sort(function(){return Math.random()-.5});
+ var out=[];while(dated.length||und.length){for(var k=0;k<3&&dated.length;k++)out.push(dated.shift());if(und.length)out.push(und.shift())}
+ return out.slice(0,40)}
+function refresh(){var st=$("#fstat"),lg=th.lang;st.textContent=tr("updating");lastRef=Date.now();
+ Promise.all(sources().map(function(p){return p.catch(function(){return null})})).then(function(res){
+  if(lg!==th.lang)return;var ok=res.filter(function(r){return r&&r.length});
+  if(!ok.length){st.textContent=tr("noconn");return}
+  var items=merge(ok);paint(items);var d=new Date();
+  st.textContent=tr("upd")+" "+pad(d.getHours())+":"+pad(d.getMinutes())+" · "+tr("srcN")+": "+ok.length+"/"+res.length;
+  try{localStorage.setItem(fk(),JSON.stringify({t:Date.now(),items:items}))}catch(e){}})}
+function initFeed(){var c0=null;try{c0=JSON.parse(localStorage.getItem(fk()))}catch(e){}
+ paint(c0&&c0.items&&c0.items.length?c0.items:staticItems());refresh()}
+$("#frefresh").onclick=refresh;
+setInterval(refresh,15*60*1000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-lastRef>10*60*1000)refresh()});
+initFeed();onLang.push(initFeed);onUni.push(initFeed);
+
+/* ---------- факт дня ---------- */
+var FACTS_RU=["Мёд не портится: в гробницах Египта находили съедобный мёд возрастом в тысячи лет.","У Венеры сутки длиннее года: она вращается вокруг оси медленнее, чем обходит Солнце.","В одной чайной ложке нейтронной звезды вещества больше, чем весит гора.","Человеческая ДНК на 60 % совпадает с ДНК банана по набору генов.","Антарктическая станция Восток стоит над огромным подлёдным озером.","Молния нагревает воздух вокруг до температуры примерно в пять раз выше, чем на поверхности Солнца.","Вомбаты делают кубические какашки: единственное известное такое животное.","Первый компьютерный «баг» — настоящая моль, застрявшая в реле Harvard Mark II в 1947 году."];
+L.ru.facts=FACTS_RU;function facts(){var D=L[th.lang];return th.uni==="g"?D.factsG:th.uni==="y"?D.factsY:D.facts}
+var fi=Math.floor(Date.now()/864e5)%8;
+function showFact(){$("#fod").textContent=facts()[fi]}
+function showDate(){$("#fdate").textContent=new Date().toLocaleDateString(LOC[th.lang],{day:"numeric",month:"long"})}
+$("#nextfact").onclick=function(){fi=(fi+1)%facts().length;showFact()};showFact();showDate();onLang.push(showFact,showDate);onUni.push(showFact);
+
+/* ---------- часы ---------- */
+setInterval(function(){var d=new Date();$("#clock").textContent=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())},1000);
+
+/* ---------- заметки ---------- */
+var notes=[],cur=null,KEY="polus-notes-v1";
+function load(){try{var r=localStorage.getItem(KEY);if(r)notes=JSON.parse(r)||[]}catch(e){}
+ if(!notes.length)notes=[{id:Date.now(),t:tr("wTitle"),b:tr("wBody"),u:Date.now()}];
+ cur=notes[0].id}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}}
+function get(){return notes.filter(function(n){return n.id===cur})[0]}
+function fmt(t){var d=new Date(t);return d.toLocaleDateString(LOC[th.lang],{day:"numeric",month:"short"})+", "+pad(d.getHours())+":"+pad(d.getMinutes())}
+function render(){
+ var q=$("#q").value.toLowerCase(),l=$("#list");l.innerHTML="";
+ notes.slice().sort(function(a,b){return b.u-a.u}).filter(function(n){return !q||(n.t+" "+plain(n)).toLowerCase().indexOf(q)>-1}).forEach(function(n){
+  var d=document.createElement("div");d.className="n"+(n.id===cur?" on":"");d.tabIndex=0;
+  var b=document.createElement("b");b.textContent=n.t||tr("untitled");
+  var s=document.createElement("small");s.textContent=fmt(n.u);
+  d.appendChild(b);d.appendChild(s);
+  var pick=function(){cur=n.id;fill();render()};
+  d.onclick=pick;d.onkeydown=function(e){if(e.key==="Enter")pick()};
+  l.appendChild(d)});
+ $("#cnt").textContent=notes.length}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function plain(n){return n.h?n.b.replace(/<[^>]*>/g," "):n.b}
+function fill(){var n=get();if(!n)return;$("#title").value=n.t;$("#body").innerHTML=n.h?n.b:esc(n.b).replace(/\n/g,"<br>");$("#meta").textContent=tr("edited")+" "+fmt(n.u)}
+function edit(){var n=get();if(!n)return;var bd=$("#body");if(!bd.textContent.trim()&&!bd.querySelector("li"))bd.innerHTML="";n.t=$("#title").value;n.b=bd.innerHTML;n.h=1;n.u=Date.now();save();$("#meta").textContent=tr("saved")+" "+fmt(n.u);render()}
+$("#title").oninput=edit;$("#body").oninput=edit;$("#q").oninput=render;
+$("#add").onclick=function(){var n={id:Date.now(),t:"",b:"",u:Date.now()};notes.push(n);cur=n.id;save();fill();render();$("#title").focus()};
+$("#del").onclick=function(){var n=get();if(!n)return;
+ if($("#del").dataset.sure!=="1"){$("#del").dataset.sure="1";$("#del").textContent=tr("sure");setTimeout(function(){$("#del").dataset.sure="";$("#del").textContent=tr("del")},2500);return}
+ notes=notes.filter(function(x){return x.id!==cur});if(!notes.length)notes=[{id:Date.now(),t:"",b:"",u:Date.now()}];
+ cur=notes[0].id;$("#del").dataset.sure="";$("#del").textContent=tr("del");save();fill();render()};
+load();fill();render();
+onLang.push(function(){render();var n=get();if(n)$("#meta").textContent=tr("edited")+" "+fmt(n.u)});
+/* форматирование */
+var tbb=document.querySelectorAll("#tb button");
+tbb.forEach(function(b){b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){
+ var k=b.dataset.c,B=$("#body");B.focus();
+ try{document.execCommand("styleWithCSS",false,false)}catch(e){}
+ if(k==="h3"||k==="blockquote"){var v=(document.queryCommandValue("formatBlock")||"").toLowerCase();document.execCommand("formatBlock",false,v===k?"div":k)}
+ else if(k==="mark"){document.execCommand("styleWithCSS",false,true);document.execCommand("hiliteColor",false,th.uni==="g"?"#c9f3cd":th.uni==="y"?"#f7dea0":"#f3c9cd");document.execCommand("styleWithCSS",false,false)}
+ else document.execCommand(k,false,null);
+ edit();syncTb()}});
+function syncTb(){tbb.forEach(function(b){var k=b.dataset.c,on=false;try{if(/^(bold|italic|underline|strikeThrough|insertUnorderedList|insertOrderedList)$/.test(k))on=document.queryCommandState(k);else if(k==="h3"||k==="blockquote")on=(document.queryCommandValue("formatBlock")||"").toLowerCase()===k}catch(e){}b.classList.toggle("on",!!on)})}
+document.addEventListener("selectionchange",function(){if(document.activeElement===$("#body"))syncTb()});
+$("#body").addEventListener("paste",function(e){e.preventDefault();var t=(e.clipboardData||window.clipboardData).getData("text/plain");document.execCommand("insertText",false,t)});
+/* связь с Прологом */
+var GEM="https://gemini.google.com/gem/df02381e9222/61689ce6eaa3270b",CK="polus-chat-v1",chat=[];
+try{chat=JSON.parse(localStorage.getItem(CK))||[]}catch(e){}
+function rc(){var l=$("#thread");l.innerHTML="";if(!chat.length){var e=document.createElement("div");e.className="empty";e.textContent=tr("noMsg");l.appendChild(e)}
+ chat.slice(-30).forEach(function(m){var d=document.createElement("div");d.className="msg";d.appendChild(document.createTextNode(m.t));var s=document.createElement("small");s.textContent=fmt(m.u);d.appendChild(s);l.appendChild(d)});l.scrollTop=l.scrollHeight}
+function send(){var v=$("#cmsg").value.trim();if(!v)return;chat.push({t:v,u:Date.now()});try{localStorage.setItem(CK,JSON.stringify(chat))}catch(e){}
+ $("#cmsg").value="";rc();window.open(GEM,"_blank","noopener");
+ var st=$("#cst");st.textContent=tr("st1");
+ try{navigator.clipboard.writeText(v).then(function(){st.textContent=tr("st2")},function(){})}catch(e){}}
+$("#csend").onclick=send;
+$("#cmsg").onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
+rc();onLang.push(rc);
+
+/* ---------- задачи ---------- */
+var TKY="polus-tasks-v1",tasks=[],NS="http://www.w3.org/2000/svg";
+try{tasks=JSON.parse(localStorage.getItem(TKY))||[]}catch(e){}
+function saveT(){try{localStorage.setItem(TKY,JSON.stringify(tasks))}catch(e){}}
+function se(tag,at,par){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e}
+function viz(){var n=tasks.length,avg=n?Math.round(tasks.reduce(function(a,k){return a+k.p},0)/n):0,dn=tasks.filter(function(k){return k.p>=100}).length;
+ $("#tsum").textContent=tr("tasksN")+" "+n+" · "+avg+" %"+(n?" · ✓ "+dn:"");
+ var rg=$("#ring"),C=2*Math.PI*34;rg.innerHTML="";
+ se("circle",{cx:45,cy:45,r:34,fill:"none","stroke-width":9,style:"stroke:var(--line)"},rg);
+ se("circle",{cx:45,cy:45,r:34,fill:"none","stroke-width":9,"stroke-dasharray":(C*avg/100)+" "+C,transform:"rotate(-90 45 45)",style:"stroke:var(--red)"},rg);
+ var tx=se("text",{x:45,y:51,"text-anchor":"middle","font-size":16,"font-weight":600,style:"fill:var(--ink)"},rg);tx.textContent=avg+"%";
+ var cs=$("#cols");cs.innerHTML="";cs.setAttribute("viewBox","0 0 "+Math.max(n,4)*30+" 100");
+ tasks.forEach(function(k,i){var x=i*30+5,h=k.p*.74;se("rect",{x:x,y:12,width:20,height:74,style:"fill:var(--line)"},cs);
+  var b=se("rect",{x:x,y:86-h,width:20,height:h,style:"fill:var(--red)"},cs);se("title",{},b).textContent=k.t+": "+k.p+" %";
+  se("text",{x:x+10,y:97,"text-anchor":"middle","font-size":8,style:"fill:var(--mut)"},cs).textContent=i+1;
+  if(k.p>0)se("text",{x:x+10,y:Math.max(86-h-3,9),"text-anchor":"middle","font-size":7,style:"fill:var(--ink)"},cs).textContent=k.p})}
+function renderT(){var l=$("#tlist");l.innerHTML="";
+ if(!tasks.length){var em=document.createElement("div");em.style.cssText="padding:14px 12px;color:var(--mut)";em.textContent=tr("taskEmpty");l.appendChild(em)}
+ tasks.forEach(function(k){var r=document.createElement("div");r.className="trow"+(k.p>=100?" dn":"");
+  var nm=document.createElement("span");nm.className="nm";nm.textContent=k.t;nm.title=k.t;
+  var pc=document.createElement("b");pc.textContent=k.p+" %";
+  var dl=document.createElement("button");dl.textContent="×";dl.title=tr("taskDel");dl.setAttribute("aria-label",tr("taskDel"));
+  dl.onclick=function(){tasks=tasks.filter(function(x){return x.id!==k.id});saveT();renderT()};
+  var rg=document.createElement("input");rg.type="range";rg.min=0;rg.max=100;rg.step=1;rg.value=k.p;rg.style.setProperty("--p",k.p+"%");rg.setAttribute("aria-label",k.t);
+  rg.oninput=function(){k.p=+rg.value;rg.style.setProperty("--p",k.p+"%");pc.textContent=k.p+" %";r.classList.toggle("dn",k.p>=100);saveT();viz()};
+  r.appendChild(nm);r.appendChild(pc);r.appendChild(dl);r.appendChild(rg);l.appendChild(r)});
+ viz()}
+function addT(){var nm=$("#tname"),v=nm.value.trim();if(!v)return;var p=Math.min(100,Math.max(0,parseInt($("#tpct").value,10)||0));
+ tasks.push({id:Date.now()+Math.random(),t:v,p:p});nm.value="";$("#tpct").value=0;saveT();renderT();nm.focus()}
+$("#tadd").onclick=addT;$("#tname").onkeydown=function(e){if(e.key==="Enter")addT()};
+renderT();
+/* ---------- таймер ---------- */
+var TMK="polus-timer-v1",tmCfg={m:25,s:0},tState="idle",tTot=0,tLeft=0,tEnd=0,tInt=null,actx=null;
+try{var q0=JSON.parse(localStorage.getItem(TMK));if(q0){tmCfg.m=q0.m|0;tmCfg.s=q0.s|0}}catch(e){}
+function tFmt(s){var h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+":"+pad(m):pad(m))+":"+pad(s%60)}
+function tCfg(){var m=Math.min(999,Math.max(0,parseInt($("#tmin").value,10)||0)),s=Math.min(59,Math.max(0,parseInt($("#tsec").value,10)||0));tmCfg={m:m,s:s};tTot=m*60+s;try{localStorage.setItem(TMK,JSON.stringify(tmCfg))}catch(e){}}
+function showT(left){$("#tdisp").textContent=tFmt(Math.max(0,Math.ceil(left)));$("#tfill").style.width=(tTot?Math.min(100,Math.max(0,(1-left/tTot)*100)):0)+"%"}
+function tText(){var run=tState==="run"||tState==="pause";
+ $("#tstate").textContent=tr({idle:"tReady",run:"tRun",pause:"tPaused",done:"tDone"}[tState]);
+ var g=$("#tgo");g.dataset.i=tState==="run"?"tPause":tState==="pause"?"tResume":"tStart";g.textContent=tr(g.dataset.i);
+ $("#timer").classList.toggle("done",tState==="done");
+ $("#tmin").disabled=$("#tsec").disabled=run;
+ document.querySelectorAll("#tpre button").forEach(function(b){b.disabled=run;b.textContent=b.dataset.m+" "+tr("tmMin")});
+ if(tState!=="run")document.title=tr("doc")}
+function beep(){try{if(!actx)return;[0,.35,.7].forEach(function(d){var o=actx.createOscillator(),g=actx.createGain(),t1=actx.currentTime+d;o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(.0001,t1);g.gain.exponentialRampToValueAtTime(.25,t1+.02);g.gain.exponentialRampToValueAtTime(.0001,t1+.28);o.connect(g);g.connect(actx.destination);o.start(t1);o.stop(t1+.3)})}catch(e){}}
+function tFinish(){clearInterval(tInt);tState="done";showT(0);$("#tfill").style.width="100%";tText();beep()}
+function tick(){var left=(tEnd-Date.now())/1000;if(left<=0){tFinish();return}showT(left);document.title="⏱ "+tFmt(Math.ceil(left))+" · "+tr("doc")}
+function tIdle(){if(tState==="done")tState="idle";if(tState==="idle"){tCfg();showT(tTot);tText()}}
+$("#tmin").oninput=tIdle;$("#tsec").oninput=tIdle;
+document.querySelectorAll("#tpre button").forEach(function(b){b.onclick=function(){$("#tmin").value=b.dataset.m;$("#tsec").value=0;if(tState==="done")tState="idle";tCfg();showT(tTot);tText()}});
+$("#tgo").onclick=function(){
+ try{var A=window.AudioContext||window.webkitAudioContext;if(A){actx=actx||new A();if(actx.resume)actx.resume()}}catch(e){}
+ if(tState==="run"){tLeft=(tEnd-Date.now())/1000;clearInterval(tInt);tState="pause";showT(tLeft)}
+ else{if(tState!=="pause"){tCfg();tLeft=tTot;if(!tTot)return}
+  tEnd=Date.now()+tLeft*1000;tState="run";clearInterval(tInt);tInt=setInterval(tick,200);tick()}
+ tText()};
+$("#trs").onclick=function(){clearInterval(tInt);tState="idle";tCfg();showT(tTot);tText()};
+$("#tmin").value=tmCfg.m;$("#tsec").value=tmCfg.s;tCfg();showT(tTot);tText();
+onLang.push(tText,renderT);
+/* ---------- метель и шум на фоне ---------- */
+(function(){var cv2=$("#bgsnow"),x=cv2.getContext("2d"),w=0,h=0,dpr=Math.min(window.devicePixelRatio||1,1.5),F=[],t=0,reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+ function size(){w=innerWidth;h=innerHeight;cv2.width=w*dpr;cv2.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);var n=Math.min(260,Math.round(w*h/6500));F=[];for(var i=0;i<n;i++)F.push({x:Math.random()*w,y:Math.random()*h,z:Math.random()})}
+ size();addEventListener("resize",size);
+ function step(){t+=.016;x.clearRect(0,0,w,h);var dark=document.documentElement.dataset.bg==="dark",gust=1+Math.sin(t*.5)*.5+Math.sin(t*1.3)*.2,base=dark?"255,255,255":(th.uni==="g"?"32,212,47":th.uni==="y"?"236,160,28":"212,32,47");x.lineCap="round";
+  F.forEach(function(f){var sp=(2+f.z*7)*gust,len=6+f.z*26*gust;f.x+=sp;f.y+=.6+f.z*1.8;
+   if(f.x>w+40){f.x=-40;f.y=Math.random()*h}if(f.y>h+10){f.y=-10;f.x=Math.random()*w}
+   x.strokeStyle="rgba("+base+","+((dark?.12:.1)+f.z*(dark?.28:.22))+")";x.lineWidth=.6+f.z*1.6;
+   x.beginPath();x.moveTo(f.x,f.y);x.lineTo(f.x-len,f.y-len*.12);x.stroke()});
+  if(!reduce)requestAnimationFrame(step)}
+ step()})();
+(function(){var n=document.createElement("canvas");n.width=n.height=160;var q=n.getContext("2d"),d=q.createImageData(160,160);for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}q.putImageData(d,0,0);try{$("#noise").style.backgroundImage="url("+n.toDataURL("image/png")+")"}catch(e){}})();
+/* ---------- камера ---------- */
+var cv=$("#cv"),c=cv.getContext("2d"),W=640,H=480,storm=1,flakes=[],t0=Date.now();
+var nc=document.createElement("canvas");nc.width=nc.height=128;(function(){var x=nc.getContext("2d"),d=x.createImageData(128,128);for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)})();
+var np=c.createPattern(nc,"repeat");
+function mk(){return{x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.5,z:Math.random()*.8+.4}}
+for(var i=0;i<420;i++)flakes.push(mk());
+for(i=0;i<36;i++){var bf=mk();bf.r=Math.random()*3+3.5;bf.z=1.2;flakes.push(bf)}
+var logs=["Датчики ветра в норме.","Генератор: нагрузка 62 %.","Антенна: азимут 214°, слежение.","Видимость падает.","Чаша покрыта инеем, обогрев включён.","Приём сигнала стабилен."];
+L.ru.logs=logs;
+var li=0;function showLog(){var g=th.uni==="g"?L[th.lang].logsG:th.uni==="y"?L[th.lang].logsY:L[th.lang].logs,lg=$("#log"),b=document.createElement("b");lg.innerHTML="";b.textContent=tr("logLbl")+" ";lg.appendChild(b);lg.appendChild(document.createTextNode(g[li%g.length]))}
+function addLog(){showLog();li++}addLog();setInterval(addLog,6000);var rl=function(){li=Math.max(li-1,0);addLog()};onLang.push(rl);onUni.push(rl);
+var stars=[],sRot=0;for(var si=0;si<110;si++)stars.push({x:Math.random()*640,y:Math.random()*480,r:Math.random()*1.2+.3,p:Math.random()*6});
+function drawStruct(t){
+ var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#02070b");g.addColorStop(1,"#08161c");c.fillStyle=g;c.fillRect(0,0,W,H);
+ var n1=c.createRadialGradient(480,120,5,480,120,250);n1.addColorStop(0,"rgba(40,200,120,.17)");n1.addColorStop(1,"rgba(40,200,120,0)");c.fillStyle=n1;c.fillRect(0,0,W,H);
+ var n2=c.createRadialGradient(90,360,5,90,360,260);n2.addColorStop(0,"rgba(70,120,230,.13)");n2.addColorStop(1,"rgba(70,120,230,0)");c.fillStyle=n2;c.fillRect(0,0,W,H);
+ c.fillStyle="#fff";stars.forEach(function(s){c.globalAlpha=.35+.65*Math.abs(Math.sin(t*.8+s.p));c.fillRect(s.x,s.y,s.r,s.r)});c.globalAlpha=1;
+ var pg=c.createRadialGradient(110,700,0,110,700,340);pg.addColorStop(0,"#04090c");pg.addColorStop(.88,"#0a1a1c");pg.addColorStop(.95,"rgba(90,255,180,.45)");pg.addColorStop(1,"rgba(90,255,180,0)");c.fillStyle=pg;c.beginPath();c.arc(110,700,340,0,7);c.fill();
+ sRot+=.0035*storm;
+ c.save();c.translate(335,225);c.rotate(-.38+Math.sin(t*.05)*.03);
+ var R=62,Lh=285,bg=c.createLinearGradient(0,-R,0,R);bg.addColorStop(0,"#0d1519");bg.addColorStop(.28,"#5f7884");bg.addColorStop(.52,"#3d505a");bg.addColorStop(1,"#080d10");
+ c.fillStyle=bg;c.beginPath();c.ellipse(-Lh,0,18,R,0,0,7);c.fill();c.fillRect(-Lh,-R,Lh*2,R*2);
+ c.lineWidth=2;c.strokeStyle="rgba(8,14,18,.85)";for(var x=-Lh+20;x<Lh;x+=46){c.beginPath();c.ellipse(x,0,8,R,0,-1.5708,1.5708);c.stroke()}
+ c.lineWidth=1;c.strokeStyle="rgba(160,190,200,.22)";for(x=-Lh+43;x<Lh;x+=46){c.beginPath();c.ellipse(x,0,8,R,0,-1.5708,1.5708);c.stroke()}
+ for(var k=0;k<10;k++){var ph=k*.6283+sRot,vis=Math.cos(ph);if(vis<.1)continue;var y=R*Math.sin(ph);
+  for(var xx=-Lh+10;xx<Lh-8;xx+=9){if(Math.sin(xx*12.9+k*7.7)<-.2)continue;c.fillStyle="rgba(130,255,195,"+vis*(.4+.25*Math.sin(t*2+xx*.3+k))+")";c.fillRect(xx,y-1,5,2)}}
+ c.fillStyle="#070d11";c.beginPath();c.ellipse(Lh,0,18,R,0,0,7);c.fill();
+ c.lineWidth=2;c.strokeStyle="rgba(130,255,195,.55)";c.beginPath();c.ellipse(Lh,0,18,R,0,0,7);c.stroke();
+ c.lineWidth=1;for(var j=1;j<4;j++){c.strokeStyle="rgba(130,255,195,"+(.35-j*.07)+")";c.beginPath();c.ellipse(Lh,0,18*j/4,R*j/4,0,0,7);c.stroke()}
+ for(var i=0;i<9;i++){var lx=-Lh+36+i*66,sg=i%2?1:-1,ly=sg*(R+10);c.strokeStyle="#1d272d";c.lineWidth=2;c.beginPath();c.moveTo(lx,sg*R);c.lineTo(lx,ly);c.stroke();
+  if(Math.sin(t*2.6+i*1.7)>.4){var lg=c.createRadialGradient(lx,ly,1,lx,ly,16);lg.addColorStop(0,"rgba(255,40,60,.9)");lg.addColorStop(1,"rgba(255,40,60,0)");c.fillStyle=lg;c.fillRect(lx-16,ly-16,32,32);c.fillStyle="#ff3b4b";c.beginPath();c.arc(lx,ly,2.6,0,7);c.fill()}
+  else{c.fillStyle="#4a1218";c.beginPath();c.arc(lx,ly,2,0,7);c.fill()}}
+ if(Math.floor(t*1.2)%2===0){var hg=c.createRadialGradient(Lh,0,1,Lh,0,36);hg.addColorStop(0,"rgba(255,40,60,.85)");hg.addColorStop(1,"rgba(255,40,60,0)");c.fillStyle=hg;c.fillRect(Lh-36,-36,72,72);c.fillStyle="#ff3b4b";c.beginPath();c.arc(Lh,0,4,0,7);c.fill()}
+ c.restore();c.globalAlpha=1}
+var dand=[],seeds=[];(function(){for(var i=0;i<360;i++)dand.push({x:-20+Math.random()*(W+40),z:Math.pow(Math.random(),.8),y:0,p:Math.random(),pf:Math.random()<.13});
+ dand.forEach(function(d){d.y=244+Math.pow(d.z,1.6)*(H-244)});dand.sort(function(a,b){return a.y-b.y});
+ for(var j=0;j<26;j++)seeds.push({x:Math.random()*W,y:Math.random()*H,v:Math.random()*.6+.4,u:Math.random()*2+1,p:Math.random()*6})})();
+function flower(d,t){var sc=.28+d.z*1.05,h=(24+d.p*14)*sc*1.3,sw=Math.sin(t*1.5+d.p*6.28+d.x*.025)*(2+7*sc)*storm*.8+Math.sin(t*.6+d.x*.01)*2*storm,hx=d.x+sw,hy=d.y-h,r=(4.2+d.p*1.8)*sc*1.25;
+ c.strokeStyle=d.z>.5?"#5e8a2c":"#7c9a3a";c.lineWidth=Math.max(.8,1.5*sc);c.beginPath();c.moveTo(d.x,d.y);c.quadraticCurveTo(d.x+sw*.15,d.y-h*.55,hx,hy);c.stroke();
+ if(d.pf){c.fillStyle="rgba(255,255,255,.88)";c.beginPath();c.arc(hx,hy,r*1.05,0,7);c.fill();if(sc>.55){c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=.6;c.beginPath();for(var a=0;a<10;a++){var an=a*.628;c.moveTo(hx,hy);c.lineTo(hx+Math.cos(an)*r*1.6,hy+Math.sin(an)*r*1.6)}c.stroke()}}
+ else{c.fillStyle="#ffc61f";c.beginPath();c.arc(hx,hy,r,0,7);c.fill();c.fillStyle="#ff9f00";c.beginPath();c.arc(hx,hy,r*.5,0,7);c.fill();
+  if(sc>.55){c.strokeStyle="#ffd84d";c.lineWidth=.9;c.beginPath();for(var b=0;b<12;b++){var bn=b*.5236;c.moveTo(hx+Math.cos(bn)*r*.8,hy+Math.sin(bn)*r*.8);c.lineTo(hx+Math.cos(bn)*r*1.3,hy+Math.sin(bn)*r*1.3)}c.stroke()}}}
+function booth(t,by){c.save();c.translate(W/2,by);c.scale(1.05,1.05);
+ c.fillStyle="rgba(40,30,0,.22)";c.beginPath();c.ellipse(6,3,46,8,0,0,7);c.fill();
+ c.fillStyle="#d9d1bd";c.beginPath();c.moveTo(26,-78);c.lineTo(42,-84);c.lineTo(42,-6);c.lineTo(26,0);c.closePath();c.fill();
+ var fg=c.createLinearGradient(-26,0,26,0);fg.addColorStop(0,"#fbf7ee");fg.addColorStop(1,"#efe8d8");c.fillStyle=fg;c.fillRect(-26,-78,52,78);
+ c.strokeStyle="rgba(120,100,70,.35)";c.lineWidth=1;c.beginPath();for(var px=-19.5;px<26;px+=6.5){c.moveTo(px,-78);c.lineTo(px,0)}c.moveTo(34,-81);c.lineTo(34,-3);c.stroke();
+ c.fillStyle="#e7dfca";c.beginPath();c.moveTo(-31,-78);c.lineTo(31,-78);c.lineTo(47,-91);c.lineTo(-15,-91);c.closePath();c.fill();
+ c.fillStyle="#bdb59f";c.fillRect(-31,-82,62,5);
+ c.fillStyle="#f3eddc";c.fillRect(-15,-66,30,62);c.strokeStyle="rgba(100,80,50,.55)";c.lineWidth=1.2;c.strokeRect(-15,-66,30,62);
+ var gl=.75+.25*Math.sin(t*1.6),cg=c.createRadialGradient(0,-48,1,0,-48,22);cg.addColorStop(0,"rgba(255,206,80,"+.55*gl+")");cg.addColorStop(1,"rgba(255,206,80,0)");c.fillStyle=cg;c.fillRect(-22,-70,44,44);
+ c.fillStyle="rgba(255,196,60,"+(.75+.25*gl)+")";c.beginPath();c.arc(0,-48,5.8,0,7);c.fill();c.fillStyle="#f3eddc";c.beginPath();c.arc(2.6,-49.2,5,0,7);c.fill();
+ c.fillStyle="#6a5a3a";c.beginPath();c.arc(9,-34,1.6,0,7);c.fill();c.restore()}
+function drawField(t){var hor=H*.5,x,i;
+ var g=c.createLinearGradient(0,0,0,hor+20);g.addColorStop(0,"#e8a447");g.addColorStop(.55,"#f6cd7a");g.addColorStop(1,"#fff0c6");c.fillStyle=g;c.fillRect(0,0,W,H);
+ var sg=c.createRadialGradient(W*.74,hor-26,4,W*.74,hor-26,200);sg.addColorStop(0,"rgba(255,248,214,.95)");sg.addColorStop(.3,"rgba(255,226,140,.45)");sg.addColorStop(1,"rgba(255,226,140,0)");c.fillStyle=sg;c.fillRect(0,0,W,H);
+ c.fillStyle="rgba(205,170,80,.75)";c.beginPath();c.moveTo(0,hor);for(x=0;x<=W;x+=20)c.lineTo(x,hor-16-Math.sin(x*.012+1)*10-Math.sin(x*.03)*4);c.lineTo(W,hor+4);c.lineTo(0,hor+4);c.fill();
+ var gg=c.createLinearGradient(0,hor,0,H);gg.addColorStop(0,"#d3b455");gg.addColorStop(.35,"#a8a43a");gg.addColorStop(1,"#5f7f26");c.fillStyle=gg;c.fillRect(0,hor,W,H-hor);
+ var bb=hor+62,dr=false;
+ for(i=0;i<dand.length;i++){if(!dr&&dand[i].y>=bb){booth(t,bb);dr=true}flower(dand[i],t)}if(!dr)booth(t,bb);
+ seeds.forEach(function(s){var sx=((s.x+t*(6+storm*14)*s.v)%(W+40))-20,sy=((s.y-t*s.u*5)%H+H)%H+Math.sin(t*.9+s.p)*8;c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=.7;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx-3,sy+4);c.stroke();c.fillStyle="rgba(255,255,255,.9)";c.beginPath();c.arc(sx,sy,1.1,0,7);c.fill()});
+ c.fillStyle="rgba(255,190,70,.07)";c.fillRect(0,0,W,H);c.globalAlpha=1}
+function frame(){
+ c.setTransform(2,0,0,2,0,0);var t=(Date.now()-t0)/1000,g=c.createLinearGradient(0,0,0,H),sp=th.uni!=="r";if(sp){if(th.uni==="g")drawStruct(t);else drawField(t)}else{
+ g.addColorStop(0,"#0f1822");g.addColorStop(.45,"#27384a");g.addColorStop(.75,"#4a5d6c");g.addColorStop(1,"#7d8f9b");c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(var k=0;k<3;k++){var ay=H*(.12+k*.07);c.beginPath();c.moveTo(0,ay);for(var x0=0;x0<=W;x0+=16)c.lineTo(x0,ay+Math.sin(x0*.011+t*.35+k*2)*14);c.lineTo(W,ay+46);c.lineTo(0,ay+46);c.closePath();var ag=c.createLinearGradient(0,ay-10,0,ay+46);ag.addColorStop(0,"rgba(255,80,100,0)");ag.addColorStop(.35,"rgba(255,80,100,"+(.1-k*.02)+")");ag.addColorStop(1,"rgba(255,80,100,0)");c.fillStyle=ag;c.fill()}
+ /* холмы */
+ c.fillStyle="#8fa0ab";c.beginPath();c.moveTo(0,H*.72);
+ for(var x=0;x<=W;x+=20)c.lineTo(x,H*.72-Math.sin(x*.012+1)*22-Math.sin(x*.03)*8);
+ c.lineTo(W,H);c.lineTo(0,H);c.fill();
+ c.fillStyle="#cfd9df";c.beginPath();c.moveTo(0,H*.82);
+ for(x=0;x<=W;x+=20)c.lineTo(x,H*.82-Math.sin(x*.01+3)*14);
+ c.lineTo(W,H);c.lineTo(0,H);c.fill();
+ /* радиотелескоп */
+ var tw=W*.5,gy=H*.84,rot=-.52+Math.sin(t*.1)*.05,rx=150,ry=116+Math.sin(t*.1)*5,cx=tw-4,cy=H*.37;
+ var steel=function(x1,y1,x2,y2,w){c.strokeStyle="#12181d";c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.strokeStyle="#3d4a54";c.lineWidth=w*.28;c.beginPath();c.moveTo(x1-w*.2,y1);c.lineTo(x2-w*.2,y2);c.stroke()};
+ steel(tw-26,cy+104,tw-72,cy+58,12);steel(tw+26,cy+104,tw+72,cy+58,12);
+ steel(tw-62,gy-6,tw-26,cy+104,10);steel(tw+62,gy-6,tw+26,cy+104,10);
+ steel(tw-62,gy-6,tw+26,cy+104,3);steel(tw+62,gy-6,tw-26,cy+104,3);
+ for(var i2=1;i2<4;i2++){var yy=gy-6-(gy-6-cy-104)*i2/4,hw=62-36*i2/4;steel(tw-hw,yy,tw+hw,yy,3)}
+ c.fillStyle="#242d34";c.fillRect(tw-50,gy-96,100,5);c.fillStyle="#eaf1f5";c.fillRect(tw-50,gy-98,100,2);
+ c.strokeStyle="#c9d4db";c.lineWidth=1;c.beginPath();c.moveTo(tw-50,gy-110);c.lineTo(tw+50,gy-110);for(var p=-50;p<=50;p+=10){c.moveTo(tw+p,gy-110);c.lineTo(tw+p,gy-98)}c.stroke();
+ var ct=function(px,py,a1,a2,al){var gg=c.createLinearGradient(px,py,px,py+120);gg.addColorStop(0,"rgba(255,240,210,"+al+")");gg.addColorStop(1,"rgba(255,240,210,0)");c.fillStyle=gg;c.beginPath();c.moveTo(px,py);c.lineTo(px+a1,py+120);c.lineTo(px+a2,py+120);c.closePath();c.fill()};
+ ct(tw-48,gy-110,-110,-10,.2);ct(tw+48,gy-110,10,110,.2);
+ c.fillStyle="#303b44";c.fillRect(tw-92,gy-20,184,22);c.fillStyle="#aab7c0";c.fillRect(tw-92,gy-20,184,4);c.fillStyle="#f1f6f9";c.fillRect(tw-94,gy-24,188,5);
+ c.fillStyle="rgba(255,184,92,"+(.7+Math.sin(t*5)*.1)+")";for(var w=-70;w<=70;w+=28)c.fillRect(tw+w,gy-12,10,6);
+ c.fillStyle="#46535d";c.beginPath();c.ellipse(cx+16,cy+11,rx,ry,rot,0,7);c.fill();
+ var dg=c.createRadialGradient(cx-30,cy-20,10,cx,cy,rx);dg.addColorStop(0,"#eef4f7");dg.addColorStop(.6,"#c3d0d8");dg.addColorStop(1,"#8d9ea9");
+ c.fillStyle=dg;c.beginPath();c.ellipse(cx,cy,rx,ry,rot,0,7);c.fill();
+ c.lineWidth=1;
+ for(var r=1;r<=8;r++){c.strokeStyle="rgba(62,82,96,"+(.2+r*.02)+")";c.beginPath();c.ellipse(cx-(8-r)*1.2,cy-(8-r)*.6,rx*r/8,ry*r/8,rot,0,7);c.stroke()}
+ c.strokeStyle="rgba(62,82,96,.28)";c.beginPath();for(var a=0;a<24;a++){var q=a*Math.PI/12,ex=rx*Math.cos(q),ey=ry*Math.sin(q);c.moveTo(cx,cy);c.lineTo(cx+ex*Math.cos(rot)-ey*Math.sin(rot),cy+ex*Math.sin(rot)+ey*Math.cos(rot))}c.stroke();
+ c.strokeStyle="#f4f8fa";c.lineWidth=4;c.beginPath();c.ellipse(cx,cy,rx,ry,rot,0,7);c.stroke();
+ c.strokeStyle="#4a5862";c.lineWidth=1;c.beginPath();c.ellipse(cx,cy,rx+2.5,ry+2.5,rot,0,7);c.stroke();
+ c.strokeStyle="#fff";c.lineWidth=5;c.beginPath();c.ellipse(cx,cy,rx,ry,rot,3.9,5.5);c.stroke();
+ c.fillStyle="#2b353d";c.beginPath();c.arc(cx,cy,12,0,7);c.fill();
+ c.fillStyle="#9fb0bb";for(var bo=0;bo<6;bo++){c.beginPath();c.arc(cx+Math.cos(bo*1.047)*8,cy+Math.sin(bo*1.047)*8,1.5,0,7);c.fill()}
+ var pt=function(a){var ex=rx*Math.cos(a),ey=ry*Math.sin(a);return[cx+ex*Math.cos(rot)-ey*Math.sin(rot),cy+ex*Math.sin(rot)+ey*Math.cos(rot)]};
+ var ax=cx-132+Math.sin(t*.1)*5,ay=cy-128;
+ c.strokeStyle="#2a343c";c.lineWidth=2;c.beginPath();[3.3,4.1,5.2].forEach(function(a){var p=pt(a);c.moveTo(ax,ay);c.lineTo(p[0],p[1])});c.stroke();
+ c.lineWidth=3;c.beginPath();c.moveTo(ax,ay);c.lineTo(cx,cy);c.stroke();
+ c.fillStyle="#1d252b";c.fillRect(ax-6,ay-6,12,12);
+ if(Math.floor(t*1.2)%2===0){var bg=c.createRadialGradient(ax,ay,1,ax,ay,30);bg.addColorStop(0,"rgba(255,59,75,.8)");bg.addColorStop(1,"rgba(255,59,75,0)");c.fillStyle=bg;c.fillRect(ax-32,ay-32,64,64);c.fillStyle="#ff3b4b";c.beginPath();c.arc(ax,ay,3.5,0,7);c.fill()}
+ /* мачта */
+ c.strokeStyle="#16191d";c.lineWidth=3;c.beginPath();c.moveTo(60,H*.8);c.lineTo(60,H*.42);c.stroke();
+ c.lineWidth=2;c.beginPath();c.moveTo(48,H*.5);c.lineTo(72,H*.5);c.moveTo(52,H*.46);c.lineTo(68,H*.46);c.stroke();
+ if(Math.floor(t*1.2)%2===0){c.fillStyle="#ff3b4b";c.beginPath();c.arc(60,H*.42,4,0,7);c.fill()}
+ /* снег */
+ var gust=Math.sin(t*.6)*.5+1;
+ c.fillStyle="#fff";
+ flakes.forEach(function(f){
+  f.x+=(5*storm*gust)*f.z;f.y+=(1.6+f.r*.6)*f.z*(.6+storm*.4);
+  if(f.x>W+5){f.x=-5;f.y=Math.random()*H}if(f.y>H+5){f.y=-5;f.x=Math.random()*W}
+  c.globalAlpha=f.r>2.5?.26:Math.min(1,.35+f.z*.5);c.beginPath();c.arc(f.x,f.y,f.r*f.z+.3,0,7);c.fill()});
+ c.globalAlpha=1;
+ }
+ /* пелена */
+ if(!sp){c.fillStyle="rgba(220,230,238,"+(.05+.06*storm*gust)+")";c.fillRect(0,0,W,H)}
+ var v=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.85);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.55)");c.fillStyle=v;c.fillRect(0,0,W,H);
+ c.fillStyle="rgba(255,255,255,"+(Math.random()*.03)+")";c.fillRect(0,0,W,H);
+ c.save();c.globalAlpha=.08;c.translate(Math.random()*128|0,Math.random()*128|0);c.fillStyle=np;c.fillRect(-128,-128,W+256,H+256);c.restore();
+ var s=Math.floor(t);$("#vts").textContent=pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60);
+ requestAnimationFrame(frame)}
+frame();
+var KINDS={"1":[40,-34,18,"c1"],"0.35":[200,-22,6,"c2"],"2.2":[10,-41,31,"c3"]},kind="1";
+var RPM={"1":1.2,"0.35":.4,"2.2":3.1};
+function camInfo(){var k=KINDS[kind];if(th.uni==="y"){var wv={"1":3,"0.35":.6,"2.2":9}[kind];$("#vinfo").textContent=tr("gY");$("#temp").textContent="+21 °C";$("#wind").textContent=wv.toLocaleString(LOC[th.lang])+" "+tr("uS");return}if(th.uni==="g"){$("#vinfo").textContent=tr("gI");$("#temp").textContent="−270 °C";$("#wind").textContent=RPM[kind].toLocaleString(LOC[th.lang])+" "+tr("uRpm");return}$("#vinfo").textContent=tr(k[3])+", "+tr("vis")+" "+k[0]+" "+tr("uM");$("#temp").textContent="−"+Math.abs(k[1])+" °C";$("#wind").textContent=k[2]+" "+tr("uS")}
+camInfo();onLang.push(camInfo);onUni.push(camInfo);
+document.querySelectorAll(".ctl button").forEach(function(b){b.onclick=function(){
+ document.querySelectorAll(".ctl button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");
+ storm=parseFloat(b.dataset.w);kind=b.dataset.w;camInfo()}});
+})();
+</script>
+</body>
+</html>
