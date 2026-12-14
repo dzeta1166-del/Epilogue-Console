@@ -101,6 +101,11 @@ html[data-uni=y] .grid{background-image:radial-gradient(circle,rgba(212,32,47,.3
 html[data-uni=y] .sweep{top:0;right:auto;left:-30%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(212,32,47,.1),transparent);animation:shaft 18s ease-in-out infinite alternate}
 @keyframes shaft{from{transform:translateX(0) skewX(-12deg)}to{transform:translateX(170%) skewX(-12deg)}}
 @media(prefers-reduced-motion:reduce){html[data-uni] .grid,html[data-uni] .sweep{animation:none}}
+.fsrc{font-size:11px;margin-top:5px}
+.fsrc a{color:var(--mut);text-underline-offset:3px}
+.fsrc a:hover{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:54px;transform:translateX(-50%) translateY(20px);max-width:min(92vw,520px);padding:10px 16px;background:var(--ink);color:var(--bg);font-size:13px;z-index:70;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;border-left:4px solid var(--red)}
+.toast.show{opacity:1;transform:translateX(-50%)}
 .rx{padding:10px 12px;display:grid;gap:9px}
 .rxi small{color:var(--red);font-weight:600}
 .rxi p{margin:2px 0 0}
@@ -273,13 +278,13 @@ button:hover{background:var(--red);color:#fff}
 <main>
   <div class="col">
     <section class="panel" style="flex:1">
-      <div class="ph"><span class="t" data-i="feed">Лента</span> <span data-i="feedSub">факты и источники</span></div>
+      <div class="ph"><span class="t" data-i="feed">Лента</span> <span data-i="feedSub">новости и источники</span></div>
       <div class="feedbar"><span id="fstat">загрузка…</span><button id="frefresh" data-i="refresh">Обновить</button></div>
       <div class="feed" id="feed"></div>
     </section>
     <section class="panel">
       <div class="ph"><span class="t" data-i="fod">Факт дня</span> <span id="fdate"></span></div>
-      <div class="fod"><div class="big" id="fod"></div><button id="nextfact" data-i="nextFact">Другой факт</button></div>
+      <div class="fod"><div class="big" id="fod"></div><div class="fsrc"><a id="fsrc" target="_blank" rel="noopener"></a></div><button id="nextfact" data-i="nextFact">Другой факт</button></div>
     </section>
     <section class="panel" id="relax">
       <div class="ph"><span class="t" data-i="relax">Отдых</span> <span data-i="relaxSub">сон и тело</span></div>
@@ -345,6 +350,7 @@ button:hover{background:var(--red);color:#fff}
     <div class="tctl"><button id="tgo" data-i="tStart">Старт</button><button id="trs" data-i="tReset">Сброс</button></div>
   </section>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer class="foot"><span id="fsys"></span><span id="fmid"></span><span id="fup"></span></footer>
 </div>
 
@@ -356,70 +362,60 @@ var pad=function(n){return String(n).padStart(2,"0")};
 /* ---------- язык ---------- */
 var LOC={ru:"ru-RU",uk:"uk-UA",de:"de-DE",en:"en-GB"},onLang=[],curLang=null;
 var L={
-ru:{doc:"Станция Epilogue — рабочая консоль",h1:"Станция Epilogue",tTime:"Время",tOut:"Снаружи",tWind:"Ветер",tNotes:"Заметок",tBg:"Фон",bgW:"Белый",bgB:"Чёрный",tWin:"Окна",winW:"Белые",winB:"Чёрные",tLang:"Язык",feed:"Лента",feedSub:"факты и источники",refresh:"Обновить",fod:"Факт дня",nextFact:"Другой факт",notesT:"Заметки",newNote:"Новая заметка",search:"Поиск по заметкам",titlePh:"Заголовок",lB:"Ж",lI:"К",lU:"Ч",lS:"З",tBold:"Жирный (Ctrl+B)",tItal:"Курсив (Ctrl+I)",tUnd:"Подчёркнутый (Ctrl+U)",tStrk:"Зачёркнутый",lH3:"Заголовок",lUl:"• Список",lOl:"1. Список",lQ:"Цитата",lM:"Маркер",lC:"Сбросить",tUl:"Маркированный список",tOl:"Нумерованный список",tM:"Выделить цветом",tC:"Убрать форматирование",bodyPh:"Начните писать. Заметка сохраняется сама.",bodyA:"Текст заметки",edited:"Изменено",saved:"Сохранено",del:"Удалить заметку",sure:"Точно удалить?",untitled:"Без названия",wTitle:"Добро пожаловать",wBody:"Это ваша рабочая консоль.\n\n— Слева лента фактов и ссылок.\n— Здесь пишите и правьте заметки.\n— Справа камера у радиотелескопа.",slope:"восточный склон",b1:"Метель",b2:"Снегопад",b3:"Шторм",c1:"метель",c2:"снегопад",c3:"шторм",vis:"видимость",uM:"м",uS:"м/с",logLbl:"Журнал:",comms:"Связь",commsSub:"канал Gemini",openTab:"откроется в новой вкладке",avA:"Аватар без фото",noMsg:"Сообщений пока нет. Напишите Прологу ниже.",msgPh:"Сообщение Прологу",send:"Отправить",st1:"Окно Пролога открыто. Вставьте сообщение туда.",st2:"Текст скопирован, окно Пролога открыто. Вставьте и отправьте.",loading:"загрузка…",updating:"обновляю…",noconn:"нет связи · показана сохранённая лента",upd:"обновлено",srcN:"источников",now:"сейчас",agoMin:"% мин назад",agoH:"% ч назад",agoD:"% дн назад",tagSrc:"Источник",tagFact:"Факт",tagDay:"В этот день",tagApod:"NASA · снимок дня"},
-uk:{doc:"Станція Epilogue — робоча консоль",h1:"Станція Epilogue",tTime:"Час",tOut:"Надворі",tWind:"Вітер",tNotes:"Нотаток",tBg:"Тло",bgW:"Білий",bgB:"Чорний",tWin:"Вікна",winW:"Білі",winB:"Чорні",tLang:"Мова",feed:"Стрічка",feedSub:"факти й джерела",refresh:"Оновити",fod:"Факт дня",nextFact:"Інший факт",notesT:"Нотатки",newNote:"Нова нотатка",search:"Пошук по нотатках",titlePh:"Заголовок",lB:"Ж",lI:"К",lU:"П",lS:"З",tBold:"Жирний (Ctrl+B)",tItal:"Курсив (Ctrl+I)",tUnd:"Підкреслений (Ctrl+U)",tStrk:"Закреслений",lH3:"Заголовок",lUl:"• Список",lOl:"1. Список",lQ:"Цитата",lM:"Маркер",lC:"Скинути",tUl:"Маркований список",tOl:"Нумерований список",tM:"Виділити кольором",tC:"Прибрати форматування",bodyPh:"Почніть писати. Нотатка зберігається сама.",bodyA:"Текст нотатки",edited:"Змінено",saved:"Збережено",del:"Видалити нотатку",sure:"Точно видалити?",untitled:"Без назви",wTitle:"Ласкаво просимо",wBody:"Це ваша робоча консоль.\n\n— Ліворуч стрічка фактів і посилань.\n— Тут пишіть і редагуйте нотатки.\n— Праворуч камера біля радіотелескопа.",slope:"східний схил",b1:"Завірюха",b2:"Снігопад",b3:"Шторм",c1:"завірюха",c2:"снігопад",c3:"шторм",vis:"видимість",uM:"м",uS:"м/с",logLbl:"Журнал:",comms:"Зв’язок",commsSub:"канал Gemini",openTab:"відкриється в новій вкладці",avA:"Аватар без фото",noMsg:"Повідомлень поки немає. Напишіть Прологу нижче.",msgPh:"Повідомлення Прологу",send:"Надіслати",st1:"Вікно Пролога відкрито. Вставте повідомлення туди.",st2:"Текст скопійовано, вікно Пролога відкрито. Вставте й надішліть.",loading:"завантаження…",updating:"оновлюю…",noconn:"немає зв’язку · показано збережену стрічку",upd:"оновлено",srcN:"джерел",now:"щойно",agoMin:"% хв тому",agoH:"% год тому",agoD:"% дн. тому",tagSrc:"Джерело",tagFact:"Факт",tagDay:"Цього дня",tagApod:"NASA · знімок дня",
-logs:["Датчики вітру в нормі.","Генератор: навантаження 62 %.","Антена: азимут 214°, стеження.","Видимість падає.","Чаша вкрита памороззю, обігрів увімкнено.","Прийом сигналу стабільний."],
-facts:["Мед не псується: у гробницях Єгипту знаходили їстівний мед віком у тисячі років.","На Венері доба довша за рік: вона обертається навколо осі повільніше, ніж обходить Сонце.","Одна чайна ложка речовини нейтронної зірки важить більше, ніж гора.","Людська ДНК приблизно на 60 % збігається з ДНК банана за набором генів.","Антарктична станція «Восток» стоїть над величезним підлідовиковим озером.","Блискавка нагріває повітря навколо до температури приблизно в п’ять разів вищої, ніж на поверхні Сонця.","Вомбати роблять кубічні какашки: єдина відома така тварина.","Перший комп’ютерний «баг» — справжня міль, що застрягла в реле Harvard Mark II у 1947 році."],
-feed:["Дослідження Anthropic: публікації про інтерпретованість і безпеку ШІ","Блог Anthropic: новини й анонси","arXiv: свіжі препринти з інформатики","Nature: новини науки","В Антарктиді міститься близько 90 % усього льоду на Землі.","Сніг здається білим, бо кристали розсіюють усе видиме світло однаково.","На станції «Восток» зафіксовано найнижчу температуру на Землі: −89,2 °C (1983).","Восьминоги мають три серця й блакитну кров.","Світло Сонця йде до Землі близько 8 хвилин 20 секунд.","Quanta Magazine: математика й фізика простою мовою","Антарктида — найсухіша й найвітряніша пустеля планети.","NASA Science: місії та відкриття"]},
-de:{doc:"Station Epilogue — Arbeitskonsole",h1:"Station Epilogue",tTime:"Zeit",tOut:"Draußen",tWind:"Wind",tNotes:"Notizen",tBg:"Hintergrund",bgW:"Weiß",bgB:"Schwarz",tWin:"Fenster",winW:"Weiß",winB:"Schwarz",tLang:"Sprache",feed:"Feed",feedSub:"Fakten und Quellen",refresh:"Aktualisieren",fod:"Fakt des Tages",nextFact:"Anderer Fakt",notesT:"Notizen",newNote:"Neue Notiz",search:"Notizen durchsuchen",titlePh:"Titel",lB:"F",lI:"K",lU:"U",lS:"D",tBold:"Fett (Strg+B)",tItal:"Kursiv (Strg+I)",tUnd:"Unterstrichen (Strg+U)",tStrk:"Durchgestrichen",lH3:"Überschrift",lUl:"• Liste",lOl:"1. Liste",lQ:"Zitat",lM:"Marker",lC:"Zurücksetzen",tUl:"Aufzählung",tOl:"Nummerierte Liste",tM:"Farbig markieren",tC:"Formatierung entfernen",bodyPh:"Fang an zu schreiben. Die Notiz speichert sich selbst.",bodyA:"Notiztext",edited:"Geändert",saved:"Gespeichert",del:"Notiz löschen",sure:"Wirklich löschen?",untitled:"Ohne Titel",wTitle:"Willkommen",wBody:"Das ist deine Arbeitskonsole.\n\n— Links der Feed mit Fakten und Links.\n— Hier schreibst und bearbeitest du Notizen.\n— Rechts die Kamera am Radioteleskop.",slope:"Osthang",b1:"Schneesturm",b2:"Schneefall",b3:"Sturm",c1:"Schneesturm",c2:"Schneefall",c3:"Sturm",vis:"Sicht",uM:"m",uS:"m/s",logLbl:"Logbuch:",comms:"Funk",commsSub:"Gemini-Kanal",openTab:"öffnet sich in neuem Tab",avA:"Avatar ohne Foto",noMsg:"Noch keine Nachrichten. Schreib unten an Prolog.",msgPh:"Nachricht an Prolog",send:"Senden",st1:"Prolog-Fenster geöffnet. Füge die Nachricht dort ein.",st2:"Text kopiert, Prolog-Fenster geöffnet. Einfügen und senden.",loading:"lädt…",updating:"aktualisiere…",noconn:"keine Verbindung · gespeicherter Feed angezeigt",upd:"aktualisiert",srcN:"Quellen",now:"gerade eben",agoMin:"vor % Min.",agoH:"vor % Std.",agoD:"vor % Tg.",tagSrc:"Quelle",tagFact:"Fakt",tagDay:"An diesem Tag",tagApod:"NASA · Bild des Tages",
-logs:["Windsensoren normal.","Generator: Last 62 %.","Antenne: Azimut 214°, Nachführung.","Sicht nimmt ab.","Schüssel vereist, Heizung läuft.","Signalempfang stabil."],
-facts:["Honig verdirbt nicht: In ägyptischen Gräbern fand man noch essbaren Honig, tausende Jahre alt.","Auf der Venus ist ein Tag länger als ein Jahr: Sie dreht sich langsamer um sich selbst, als sie die Sonne umrundet.","Ein Teelöffel Neutronenstern-Materie wiegt mehr als ein Berg.","Die menschliche DNA stimmt in etwa 60 % der Gene mit der einer Banane überein.","Die Station Wostok in der Antarktis steht über einem riesigen See unter dem Eis.","Ein Blitz erhitzt die Luft um sich auf etwa das Fünffache der Temperatur der Sonnenoberfläche.","Wombats produzieren würfelförmigen Kot: das einzige bekannte Tier dazu.","Der erste Computer-„Bug“ war eine echte Motte, die 1947 in einem Relais der Harvard Mark II steckte."],
-feed:["Anthropic-Forschung: Veröffentlichungen zu Interpretierbarkeit und KI-Sicherheit","Anthropic-Blog: Neuigkeiten und Ankündigungen","arXiv: aktuelle Preprints zur Informatik","Nature: Wissenschaftsnachrichten","In der Antarktis liegen etwa 90 % des gesamten Eises der Erde.","Schnee wirkt weiß, weil die Kristalle alles sichtbare Licht gleichmäßig streuen.","An der Station Wostok wurde die tiefste Temperatur der Erde gemessen: −89,2 °C (1983).","Kraken haben drei Herzen und blaues Blut.","Das Sonnenlicht braucht etwa 8 Minuten und 20 Sekunden bis zur Erde.","Quanta Magazine: Mathematik und Physik leicht erklärt","Die Antarktis ist die trockenste und windigste Wüste des Planeten.","NASA Science: Missionen und Entdeckungen"]},
-en:{doc:"Epilogue Station — work console",h1:"Epilogue Station",tTime:"Time",tOut:"Outside",tWind:"Wind",tNotes:"Notes",tBg:"Background",bgW:"White",bgB:"Black",tWin:"Windows",winW:"White",winB:"Black",tLang:"Language",feed:"Feed",feedSub:"facts and sources",refresh:"Refresh",fod:"Fact of the day",nextFact:"Another fact",notesT:"Notes",newNote:"New note",search:"Search notes",titlePh:"Title",lB:"B",lI:"I",lU:"U",lS:"S",tBold:"Bold (Ctrl+B)",tItal:"Italic (Ctrl+I)",tUnd:"Underline (Ctrl+U)",tStrk:"Strikethrough",lH3:"Heading",lUl:"• List",lOl:"1. List",lQ:"Quote",lM:"Highlight",lC:"Clear",tUl:"Bulleted list",tOl:"Numbered list",tM:"Highlight with color",tC:"Remove formatting",bodyPh:"Start writing. The note saves itself.",bodyA:"Note text",edited:"Edited",saved:"Saved",del:"Delete note",sure:"Really delete?",untitled:"Untitled",wTitle:"Welcome",wBody:"This is your work console.\n\n— On the left: a feed of facts and links.\n— Here: write and edit notes.\n— On the right: the camera at the radio telescope.",slope:"east slope",b1:"Blizzard",b2:"Snowfall",b3:"Storm",c1:"blizzard",c2:"snowfall",c3:"storm",vis:"visibility",uM:"m",uS:"m/s",logLbl:"Log:",comms:"Comms",commsSub:"Gemini channel",openTab:"opens in a new tab",avA:"Avatar without photo",noMsg:"No messages yet. Write to Prolog below.",msgPh:"Message to Prolog",send:"Send",st1:"Prolog window opened. Paste the message there.",st2:"Text copied, Prolog window opened. Paste and send.",loading:"loading…",updating:"updating…",noconn:"offline · showing saved feed",upd:"updated",srcN:"sources",now:"just now",agoMin:"% min ago",agoH:"% h ago",agoD:"% d ago",tagSrc:"Source",tagFact:"Fact",tagDay:"On this day",tagApod:"NASA · picture of the day",
-logs:["Wind sensors nominal.","Generator: load 62%.","Antenna: azimuth 214°, tracking.","Visibility dropping.","Dish is frosted over, heater on.","Signal reception stable."],
-facts:["Honey never spoils: edible honey thousands of years old has been found in Egyptian tombs.","A day on Venus is longer than its year: it spins slower than it orbits the Sun.","A teaspoon of neutron star material would weigh more than a mountain.","Human DNA matches a banana’s in roughly 60% of genes.","Vostok Station in Antarctica sits above a huge subglacial lake.","Lightning heats the surrounding air to about five times the temperature of the Sun’s surface.","Wombats produce cube-shaped droppings: the only known animal to do so.","The first computer “bug” was a real moth stuck in a Harvard Mark II relay in 1947."],
-feed:["Anthropic Research: publications on interpretability and AI safety","Anthropic News: updates and announcements","arXiv: fresh computer science preprints","Nature: science news","Antarctica holds about 90% of all the ice on Earth.","Snow looks white because its crystals scatter all visible light equally.","Vostok Station recorded the lowest temperature on Earth: −89.2 °C (1983).","Octopuses have three hearts and blue blood.","Sunlight takes about 8 minutes and 20 seconds to reach Earth.","Quanta Magazine: math and physics explained plainly","Antarctica is the driest and windiest desert on the planet.","NASA Science: missions and discoveries"]}
+ru:{doc:"Станция Epilogue — рабочая консоль",h1:"Станция Epilogue",tTime:"Время",tOut:"Снаружи",tWind:"Ветер",tNotes:"Заметок",tBg:"Фон",bgW:"Белый",bgB:"Чёрный",tWin:"Окна",winW:"Белые",winB:"Чёрные",tLang:"Язык",feed:"Лента",feedSub:"новости и источники",refresh:"Обновить",fod:"Факт дня",nextFact:"Другой факт",notesT:"Заметки",newNote:"Новая заметка",search:"Поиск по заметкам",titlePh:"Заголовок",lB:"Ж",lI:"К",lU:"Ч",lS:"З",tBold:"Жирный (Ctrl+B)",tItal:"Курсив (Ctrl+I)",tUnd:"Подчёркнутый (Ctrl+U)",tStrk:"Зачёркнутый",lH3:"Заголовок",lUl:"• Список",lOl:"1. Список",lQ:"Цитата",lM:"Маркер",lC:"Сбросить",tUl:"Маркированный список",tOl:"Нумерованный список",tM:"Выделить цветом",tC:"Убрать форматирование",bodyPh:"Начните писать. Заметка сохраняется сама.",bodyA:"Текст заметки",edited:"Изменено",saved:"Сохранено",del:"Удалить заметку",sure:"Точно удалить?",untitled:"Без названия",wTitle:"Добро пожаловать",wBody:"Это ваша рабочая консоль.\n\n— Слева лента фактов и ссылок.\n— Здесь пишите и правьте заметки.\n— Справа камера у радиотелескопа.",slope:"восточный склон",b1:"Метель",b2:"Снегопад",b3:"Шторм",c1:"метель",c2:"снегопад",c3:"шторм",vis:"видимость",uM:"м",uS:"м/с",logLbl:"Журнал:",comms:"Связь",commsSub:"канал Gemini",openTab:"откроется в новой вкладке",avA:"Аватар без фото",noMsg:"Сообщений пока нет. Напишите Прологу ниже.",msgPh:"Сообщение Прологу",send:"Отправить",st1:"Окно Пролога открыто. Вставьте сообщение туда.",st2:"Текст скопирован, окно Пролога открыто. Вставьте и отправьте.",loading:"загрузка…",updating:"обновляю…",noconn:"нет связи · показана сохранённая лента",upd:"обновлено",srcN:"источников",now:"сейчас",agoMin:"% мин назад",agoH:"% ч назад",agoD:"% дн назад",tagSrc:"Источник",tagFact:"Факт",tagDay:"В этот день",tagApod:"NASA · снимок дня"},
 };
 Object.assign(L.ru,{uniT:"Сменить вселенную",slopeG:"кольцо 7",tWindG:"Вращение",uRpm:"об/мин",bG1:"Обзор",bG2:"Дрейф",bG3:"Разгон",gI:"структура стабильна",
-logsG:["Вращение стабильно.","Сигнальные огни: штатный режим.","Герметичность секции 14: норма.","Фоновое излучение: 2,7 K.","Микрометеориты: попаданий нет.","Телеметрия: пакет принят."],
-factsG:["Возраст Вселенной оценивается примерно в 13,8 млрд лет.","Обычное вещество составляет лишь около 5 % полной массы-энергии Вселенной, остальное — тёмная материя и тёмная энергия.","Температура реликтового излучения — около 2,7 K.","Цилиндр О’Нилла — концепция вращающегося поселения, где центробежная сила заменяет гравитацию.","Чайная ложка вещества нейтронной звезды весила бы порядка миллиарда тонн.","Сутки на Венере длиннее её года.","В Млечном Пути, по оценкам, сотни миллиардов звёзд.","Первую гравитационную волну (GW150914) зарегистрировали в сентябре 2015 года."],
-feedG:["arXiv astro-ph: новые работы по астрофизике и космологии","arXiv hep-th: теоретическая физика высоких энергий","Nature Astronomy: журнал о космосе","NASA Science: астрофизика"]});
-Object.assign(L.uk,{uniT:"Змінити всесвіт",slopeG:"кільце 7",tWindG:"Обертання",uRpm:"об/хв",bG1:"Огляд",bG2:"Дрейф",bG3:"Розгін",gI:"структура стабільна",
-logsG:["Обертання стабільне.","Сигнальні вогні: штатний режим.","Герметичність секції 14: норма.","Фонове випромінювання: 2,7 K.","Мікрометеорити: влучань немає.","Телеметрія: пакет прийнято."],
-factsG:["Вік Всесвіту оцінюють приблизно у 13,8 млрд років.","Звичайна речовина становить лише близько 5 % повної маси-енергії Всесвіту, решта — темна матерія й темна енергія.","Температура реліктового випромінювання — близько 2,7 K.","Циліндр О’Нілла — концепція обертового поселення, де відцентрова сила замінює гравітацію.","Чайна ложка речовини нейтронної зірки важила б порядку мільярда тонн.","Доба на Венері довша за її рік.","У Чумацькому Шляху, за оцінками, сотні мільярдів зір.","Першу гравітаційну хвилю (GW150914) зареєстрували у вересні 2015 року."],
-feedG:["arXiv astro-ph: нові праці з астрофізики та космології","arXiv hep-th: теоретична фізика високих енергій","Nature Astronomy: журнал про космос","NASA Science: астрофізика"]});
-Object.assign(L.de,{uniT:"Universum wechseln",slopeG:"Ring 7",tWindG:"Rotation",uRpm:"U/min",bG1:"Überblick",bG2:"Drift",bG3:"Beschleunigung",gI:"Struktur stabil",
-logsG:["Rotation stabil.","Signalfeuer: Normalbetrieb.","Dichtigkeit Sektion 14: normal.","Hintergrundstrahlung: 2,7 K.","Mikrometeoriten: keine Einschläge.","Telemetrie: Paket empfangen."],
-factsG:["Das Alter des Universums wird auf etwa 13,8 Milliarden Jahre geschätzt.","Gewöhnliche Materie macht nur etwa 5 % der gesamten Masse-Energie des Universums aus, der Rest ist dunkle Materie und dunkle Energie.","Die kosmische Hintergrundstrahlung hat eine Temperatur von etwa 2,7 K.","Ein O’Neill-Zylinder ist ein rotierendes Weltraumhabitat, in dem die Zentrifugalkraft die Schwerkraft ersetzt.","Ein Teelöffel Neutronensternmaterie würde etwa eine Milliarde Tonnen wiegen.","Ein Tag auf der Venus ist länger als ihr Jahr.","Die Milchstraße enthält schätzungsweise hunderte Milliarden Sterne.","Die erste Gravitationswelle (GW150914) wurde im September 2015 gemessen."],
-feedG:["arXiv astro-ph: neue Arbeiten zu Astrophysik und Kosmologie","arXiv hep-th: theoretische Hochenergiephysik","Nature Astronomy: Fachjournal zum Weltraum","NASA Science: Astrophysik"]});
-Object.assign(L.en,{uniT:"Switch universe",slopeG:"ring 7",tWindG:"Spin",uRpm:"rpm",bG1:"Overview",bG2:"Drift",bG3:"Boost",gI:"structure stable",
-logsG:["Rotation stable.","Beacon lights: nominal.","Section 14 seal: nominal.","Background radiation: 2.7 K.","Micrometeorites: no impacts.","Telemetry: packet received."],
-factsG:["The universe is estimated to be about 13.8 billion years old.","Ordinary matter makes up only about 5% of the universe’s total mass-energy; the rest is dark matter and dark energy.","The cosmic microwave background has a temperature of about 2.7 K.","An O’Neill cylinder is a concept for a rotating space habitat where centrifugal force replaces gravity.","A teaspoon of neutron star material would weigh on the order of a billion tonnes.","A day on Venus is longer than its year.","The Milky Way is estimated to contain hundreds of billions of stars.","The first gravitational wave (GW150914) was detected in September 2015."],
-feedG:["arXiv astro-ph: new papers in astrophysics and cosmology","arXiv hep-th: high-energy theoretical physics","Nature Astronomy: journal on space science","NASA Science: astrophysics"]});
+logsG:["Вращение стабильно.","Сигнальные огни: штатный режим.","Герметичность мастерской №14: норма.","Фоновое излучение: 2,7 K.","Микрометеориты: попаданий нет.","Телеметрия: пакет принят."],});
 Object.assign(L.ru,{tasks:"Текущие задачи",tasksN:"задач:",taskPh:"Новая задача…",taskAdd:"Добавить",taskEmpty:"Задач пока нет. Добавьте первую выше.",taskDel:"Удалить задачу",timer:"Таймер",tmMin:"мин",tmSec:"сек",tStart:"Старт",tPause:"Пауза",tResume:"Продолжить",tReset:"Сброс",tReady:"готов",tRun:"идёт отсчёт",tPaused:"пауза",tDone:"время вышло!"});
-Object.assign(L.uk,{tasks:"Поточні завдання",tasksN:"завдань:",taskPh:"Нове завдання…",taskAdd:"Додати",taskEmpty:"Завдань поки немає. Додайте перше вище.",taskDel:"Видалити завдання",timer:"Таймер",tmMin:"хв",tmSec:"с",tStart:"Старт",tPause:"Пауза",tResume:"Продовжити",tReset:"Скинути",tReady:"готовий",tRun:"іде відлік",tPaused:"пауза",tDone:"час вийшов!"});
-Object.assign(L.de,{tasks:"Aktuelle Aufgaben",tasksN:"Aufgaben:",taskPh:"Neue Aufgabe…",taskAdd:"Hinzufügen",taskEmpty:"Noch keine Aufgaben. Füge oben die erste hinzu.",taskDel:"Aufgabe löschen",timer:"Timer",tmMin:"Min",tmSec:"Sek",tStart:"Start",tPause:"Pause",tResume:"Weiter",tReset:"Zurücksetzen",tReady:"bereit",tRun:"läuft",tPaused:"pausiert",tDone:"Zeit abgelaufen!"});
-Object.assign(L.en,{tasks:"Current tasks",tasksN:"tasks:",taskPh:"New task…",taskAdd:"Add",taskEmpty:"No tasks yet. Add the first one above.",taskDel:"Delete task",timer:"Timer",tmMin:"min",tmSec:"sec",tStart:"Start",tPause:"Pause",tResume:"Resume",tReset:"Reset",tReady:"ready",tRun:"running",tPaused:"paused",tDone:"time’s up!"});
 Object.assign(L.ru,{slopeY:"???",bY1:"Бриз",bY2:"Штиль",bY3:"Порыв",gY:"золотой час",tagRand:"Случайная статья",
-logsY:["Трава шепчет на частоте, которой нет.","Будка стоит. Будка всегда стояла.","Одуванчиков стало больше. Мы не считали.","Дверь будки приоткрыта на один вдох.","Ветер пришёл с той стороны, где нет сторон.","Сигнал: ???"],
-factsY:["Если долго идти вдоль горизонта, он остаётся таким же далёким.","Тишина — это тоже звук, просто очень терпеливый.","Каждое «потом» когда-то было «сейчас», которое мы не заметили.","У каждой двери есть вторая сторона, даже если её никто не видел.","Ветер не знает, что он ветер. Он просто идёт.","Карта — это разговор, а не территория.","Одуванчик — это сотни крошечных цветков, собравшихся в один.","Пустое место на чертеже иногда важнее линий вокруг."],
-feedY:["Aeon: эссе о смысле, времени и странном","The Marginalian: заметки о книгах, красоте и мышлении","Colossal: искусство, которое трудно назвать одним словом","Википедия: случайная статья — шаг в неизвестное"]});
-Object.assign(L.uk,{slopeY:"???",bY1:"Бриз",bY2:"Штиль",bY3:"Порив",gY:"золота година",tagRand:"Випадкова стаття",
-logsY:["Трава шепоче на частоті, якої немає.","Будка стоїть. Будка завжди стояла.","Кульбаб побільшало. Ми не рахували.","Двері будки причинені на один подих.","Вітер прийшов із боку, де немає сторін.","Сигнал: ???"],
-factsY:["Якщо довго йти вздовж горизонту, він лишається таким самим далеким.","Тиша — це теж звук, просто дуже терплячий.","Кожне «потім» колись було «зараз», яке ми не помітили.","У кожних дверей є другий бік, навіть якщо його ніхто не бачив.","Вітер не знає, що він вітер. Він просто йде.","Мапа — це розмова, а не територія.","Кульбаба — це сотні крихітних квіточок, зібраних в одну.","Порожнє місце на кресленні іноді важливіше за лінії навколо."],
-feedY:["Aeon: есеї про сенс, час і дивне","The Marginalian: нотатки про книжки, красу й мислення","Colossal: мистецтво, яке важко назвати одним словом","Вікіпедія: випадкова стаття — крок у невідоме"]});
-Object.assign(L.de,{slopeY:"???",bY1:"Brise",bY2:"Flaute",bY3:"Böe",gY:"Goldene Stunde",tagRand:"Zufälliger Artikel",
-logsY:["Das Gras flüstert auf einer Frequenz, die es nicht gibt.","Die Hütte steht. Die Hütte stand schon immer.","Es sind mehr Löwenzahn geworden. Wir haben nicht gezählt.","Die Tür der Hütte steht einen Atemzug weit offen.","Der Wind kam von dort, wo es keine Richtungen gibt.","Signal: ???"],
-factsY:["Wer lange am Horizont entlanggeht, dem bleibt er genauso fern.","Stille ist auch ein Klang, nur ein sehr geduldiger.","Jedes „Später“ war einmal ein „Jetzt“, das wir nicht bemerkt haben.","Jede Tür hat eine zweite Seite, auch wenn sie niemand gesehen hat.","Der Wind weiß nicht, dass er Wind ist. Er geht einfach.","Eine Karte ist ein Gespräch, nicht das Gelände.","Ein Löwenzahn besteht aus hunderten winziger Blüten, die sich zu einer vereinen.","Die leere Stelle auf der Zeichnung ist manchmal wichtiger als die Linien ringsum."],
-feedY:["Aeon: Essays über Sinn, Zeit und Seltsames","The Marginalian: Notizen über Bücher, Schönheit und Denken","Colossal: Kunst, die sich schwer in ein Wort fassen lässt","Wikipedia: zufälliger Artikel — ein Schritt ins Unbekannte"]});
-Object.assign(L.en,{slopeY:"???",bY1:"Breeze",bY2:"Calm",bY3:"Gust",gY:"golden hour",tagRand:"Random article",
-logsY:["The grass whispers at a frequency that doesn’t exist.","The booth stands. The booth always stood.","There are more dandelions now. We didn’t count.","The booth door is open one breath wide.","The wind came from where there are no directions.","Signal: ???"],
-factsY:["Walk along the horizon long enough and it stays just as far away.","Silence is a sound too, just a very patient one.","Every “later” was once a “now” we didn’t notice.","Every door has a second side, even if nobody has seen it.","The wind doesn’t know it’s the wind. It just goes.","A map is a conversation, not the territory.","A dandelion is hundreds of tiny flowers gathered into one.","The empty space on a drawing is sometimes more important than the lines around it."],
-feedY:["Aeon: essays on meaning, time and the strange","The Marginalian: notes on books, beauty and thinking","Colossal: art that’s hard to sum up in one word","Wikipedia: random article — a step into the unknown"]});
+logsY:["Апостолов было 12, холодильник это знает.","Будка стоит. Будка всегда стояла.","Одуванчиков стало больше. Мы не считали.","Дверь будки приоткрыта на один вдох.","Из будки слышны голоса, и дует холодный ветер.","Сигнал: ???"],});
 Object.assign(L.ru,{relax:"Отдых",relaxSub:"сон и тело",rxSleep:"Сон",rxBody:"Тело",rxYoga:"▶ Йога после работы (видео)",rxAd:"▶ Yoga With Adriene",rxNext:"Другие советы",rxNote:"Общие советы, не медицинская рекомендация.",ytq:"йога после работы 15 минут",
 sleepT:["Вставайте в одно и то же время, в том числе в выходные: так режим сна держится стабильнее.","За 30–60 минут до сна приглушите свет и уберите экраны: телу нужен сигнал, что день заканчивается.","Спальня лучше всего работает прохладной, тёмной и тихой.","Кофеин держится в организме несколько часов, поэтому кофе лучше пить до обеда."],
 bodyT:["Дыхание 4–6: вдох на 4 счёта, выдох на 6. Длинный выдох помогает телу успокоиться.","Каждый час вставайте, покрутите плечами и мягко наклоните голову в стороны: шея скажет спасибо.","Прогрессивная релаксация: напрягите мышцы на 5 секунд и отпустите, двигаясь от стоп к лицу.","Десять минут неспешной прогулки после работы помогают переключиться с дел на отдых."]});
-Object.assign(L.uk,{relax:"Відпочинок",relaxSub:"сон і тіло",rxSleep:"Сон",rxBody:"Тіло",rxYoga:"▶ Йога після роботи (відео)",rxAd:"▶ Yoga With Adriene",rxNext:"Інші поради",rxNote:"Загальні поради, не медична рекомендація.",ytq:"йога після роботи 15 хвилин",
-sleepT:["Прокидайтеся в той самий час, зокрема у вихідні: так режим сну стабільніший.","За 30–60 хвилин до сну приглушіть світло й приберіть екрани: тілу потрібен сигнал, що день закінчується.","Спальня найкраще працює прохолодною, темною й тихою.","Кофеїн тримається в організмі кілька годин, тож каву краще пити до обіду."],
-bodyT:["Дихання 4–6: вдих на 4 рахунки, видих на 6. Довгий видих допомагає тілу заспокоїтися.","Щогодини вставайте, покрутіть плечима й м’яко нахиліть голову вбік: шия подякує.","Прогресивна релаксація: напружте м’язи на 5 секунд і відпустіть, рухаючись від стоп до обличчя.","Десять хвилин неспішної прогулянки після роботи допомагають перемкнутися зі справ на відпочинок."]});
-Object.assign(L.de,{relax:"Erholung",relaxSub:"Schlaf und Körper",rxSleep:"Schlaf",rxBody:"Körper",rxYoga:"▶ Yoga nach der Arbeit (Video)",rxAd:"▶ Yoga With Adriene",rxNext:"Weitere Tipps",rxNote:"Allgemeine Tipps, keine medizinische Beratung.",ytq:"Yoga nach der Arbeit 15 Minuten",
-sleepT:["Steh jeden Tag zur gleichen Zeit auf, auch am Wochenende: So bleibt dein Schlafrhythmus stabiler.","Dimme 30–60 Minuten vor dem Schlafen das Licht und lege Bildschirme weg: Dein Körper braucht das Signal, dass der Tag endet.","Das Schlafzimmer funktioniert am besten kühl, dunkel und ruhig.","Koffein bleibt mehrere Stunden im Körper, deshalb trinkst du Kaffee besser vor dem Mittag."],
-bodyT:["4-6-Atmung: 4 Sekunden einatmen, 6 Sekunden ausatmen. Ein langes Ausatmen hilft dem Körper, sich zu beruhigen.","Steh jede Stunde auf, kreise die Schultern und neige den Kopf sanft zur Seite: Dein Nacken wird es dir danken.","Progressive Muskelentspannung: Muskeln 5 Sekunden anspannen und lösen, von den Füßen bis zum Gesicht.","Zehn Minuten gemütlicher Spaziergang nach der Arbeit helfen beim Umschalten von Arbeit auf Erholung."]});
-Object.assign(L.en,{relax:"Rest",relaxSub:"sleep and body",rxSleep:"Sleep",rxBody:"Body",rxYoga:"▶ Yoga after work (video)",rxAd:"▶ Yoga With Adriene",rxNext:"More tips",rxNote:"General tips, not medical advice.",ytq:"yoga after work 15 minutes",
-sleepT:["Wake up at the same time every day, weekends included: it keeps your sleep rhythm steadier.","Dim the lights and put screens away 30–60 minutes before bed: your body needs a signal that the day is ending.","A bedroom works best when it’s cool, dark and quiet.","Caffeine stays in your body for hours, so it’s best to have coffee before lunch."],
-bodyT:["4-6 breathing: inhale for 4 counts, exhale for 6. A long exhale helps the body calm down.","Stand up every hour, roll your shoulders and gently tilt your head to each side: your neck will thank you.","Progressive relaxation: tense each muscle group for 5 seconds, then release, moving from feet to face.","Ten minutes of easy walking after work helps you switch from work mode to rest."]});
-function tr(k){return(L[th.lang]&&L[th.lang][k])||L.ru[k]||k}
-function applyLang(){if(curLang===th.lang)return;curLang=th.lang;document.documentElement.lang=th.lang;document.title=tr("doc");
+Object.assign(L.ru,{trWait:"Перевожу интерфейс через Google Translate…",trFail:"Не удалось перевести через Google Translate — показан русский. Проверьте соединение.",factLoad:"Загружаю факт…",factFail:"Не удалось загрузить факт. Нажмите «Другой факт».",newsEmpty:"Новости не загрузились. Проверьте соединение и нажмите «Обновить».",
+logs:["Датчики ветра в норме.","Генератор: нагрузка 62 %.","Антенна: азимут 214°, слежение.","Видимость падает.","Томас Таннер допущен до консоли.","Чаша покрыта инеем, обогрев включён.","Приём сигнала стабилен."]});
+/* ---------- автоперевод (Google Translate) ---------- */
+var TRC={},TRK="polus-trc-v1",langWait=null,trBusy={};
+try{TRC=JSON.parse(localStorage.getItem(TRK))||{}}catch(e){}
+L.uk={lB:"Ж",lI:"К",lU:"П",lS:"З",uM:"м",uS:"м/с",uRpm:"об/хв",tmMin:"хв",tmSec:"с",agoMin:"% хв тому",agoH:"% год тому",agoD:"% дн. тому",now:"щойно"};
+L.de={lB:"F",lI:"K",lU:"U",lS:"D",uM:"m",uS:"m/s",uRpm:"U/min",tmMin:"Min",tmSec:"Sek",agoMin:"vor % Min.",agoH:"vor % Std.",agoD:"vor % Tg.",now:"gerade eben"};
+L.en={lB:"B",lI:"I",lU:"U",lS:"S",uM:"m",uS:"m/s",uRpm:"rpm",tmMin:"min",tmSec:"sec",agoMin:"% min ago",agoH:"% h ago",agoD:"% d ago",now:"just now"};
+function trSave(){var k=Object.keys(TRC);if(k.length>1500)k.slice(0,500).forEach(function(x){delete TRC[x]});try{localStorage.setItem(TRK,JSON.stringify(TRC))}catch(e){}}
+function gTr(text,from,to){return tget("https://translate.googleapis.com/translate_a/single?client=gtx&sl="+from+"&tl="+to+"&dt=t&q="+encodeURIComponent(text),"json",12000).then(function(r){if(!r||!r[0])throw new Error("gt");return r[0].map(function(s){return s[0]||""}).join("")})}
+function cTr(text,from,to){if(!window.Translator||!Translator.create)return Promise.reject(new Error("no"));return Translator.create({sourceLanguage:from==="auto"?"en":from,targetLanguage:to}).then(function(t){return t.translate(text)})}
+function mTr(text,from,to){return tget("https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+(from==="auto"?"en":from)+"|"+to,"json").then(function(r){var t=r&&r.responseData&&r.responseData.translatedText;if(!t||/MYMEMORY WARNING/i.test(t))throw new Error("mm");return t})}
+function trChunk(ls,from,to){var text=ls.join("\n");return gTr(text,from,to).catch(function(){return cTr(text,from,to)}).then(function(out){var a=out.split("\n");if(a.length!==ls.length)throw new Error("mismatch");return a})}
+function trLines(lines,from,to){var res=[],need=[];
+ lines.forEach(function(s,i){var c=TRC[from+">"+to+":"+s];if(c!==undefined)res[i]=c;else need.push(i)});
+ if(!need.length)return Promise.resolve(res);
+ var chunks=[],cur=[],len=0;need.forEach(function(i){var l=lines[i].length;if(cur.length&&(len+l>650||cur.length>=40)){chunks.push(cur);cur=[];len=0}cur.push(i);len+=l});if(cur.length)chunks.push(cur);
+ var jobs=chunks.map(function(ix){return function(){var ls=ix.map(function(i){return lines[i]});
+  return trChunk(ls,from,to).catch(function(){return Promise.all(ls.map(function(s){return gTr(s,from,to).catch(function(){return mTr(s,from,to)})}))}).then(function(out){ix.forEach(function(i,j){res[i]=out[j];TRC[from+">"+to+":"+lines[i]]=out[j]})})}});
+ return runQ(jobs,3).then(function(r){trSave();if(r.length&&r.every(function(x){return !x||!x.ok}))throw new Error("all failed");return res})}
+function uiLines(src,skip){var units=[],lines=[];
+ Object.keys(src).forEach(function(k){if(skip[k]!==undefined)return;var v=src[k];if(typeof v==="string")units.push([k,-1,v]);else if(Array.isArray(v))v.forEach(function(s,i){units.push([k,i,s])})});
+ units.forEach(function(u){u[3]=u[2].split("\n").map(function(s){if(s.trim()===""||/^[\s?.\u2026\d]*$/.test(s))return null;lines.push(s);return lines.length-1})});
+ return{units:units,lines:lines}}
+function SRCV(){var s=JSON.stringify(L.ru),h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
+function ensureTr(lang){var pre=L[lang];if(lang==="ru"||pre.__ok)return Promise.resolve();if(trBusy[lang])return trBusy[lang];
+ var ck="polus-ui-"+lang+"-"+SRCV(),c=null;try{c=JSON.parse(localStorage.getItem(ck))}catch(e){}
+ if(c){c.__ok=1;L[lang]=c;return Promise.resolve()}
+ var p=uiLines(L.ru,pre);
+ trBusy[lang]=trLines(p.lines,"ru",lang).then(function(tl){var out={},miss=0;
+  Object.keys(L.ru).forEach(function(k){var v=L.ru[k];out[k]=Array.isArray(v)?v.slice():v});
+  p.units.forEach(function(u){var txt=u[2].split("\n").map(function(s,j){var ix=u[3][j];if(ix==null)return s;if(tl[ix]===undefined){miss++;return s}return tl[ix]}).join("\n");if(u[1]<0)out[u[0]]=txt;else out[u[0]][u[1]]=txt});
+  Object.keys(pre).forEach(function(k){if(k!=="__ok")out[k]=pre[k]});
+  if(!miss){try{localStorage.setItem(ck,JSON.stringify(out))}catch(e){}}
+  out.__ok=1;L[lang]=out;delete trBusy[lang]},function(e){delete trBusy[lang];throw e});
+ return trBusy[lang]}
+function toast(m,ms){var t=$("#toast");t.textContent=m||"";t.classList.toggle("show",!!m);clearTimeout(toast.h);if(m&&ms)toast.h=setTimeout(function(){t.classList.remove("show")},ms)}
+function tr(k){var o=L[th.lang];return(o&&o[k]!==undefined?o[k]:L.ru[k])||k}
+function ga(k){var o=L[th.lang];return(o&&o[k])||L.ru[k]}
+function applyLang(){if(curLang===th.lang||langWait===th.lang)return;
+ if(th.lang!=="ru"&&!L[th.lang].__ok){var want=th.lang;langWait=want;toast(tr("trWait"));
+  ensureTr(want).then(function(){langWait=null;toast("");if(th.lang===want)doLang()},function(){langWait=null;toast(L.ru.trFail,7000);th.lang=curLang||"ru";applyTheme()});return}
+ doLang()}
+function doLang(){curLang=th.lang;document.documentElement.lang=th.lang;document.title=tr("doc");
  document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=tr(e.dataset.i)});
  document.querySelectorAll("[data-ip]").forEach(function(e){var s=tr(e.dataset.ip);e.placeholder=s;e.setAttribute("aria-label",s)});
  document.querySelectorAll("[data-it]").forEach(function(e){e.title=tr(e.dataset.it)});
@@ -450,34 +446,14 @@ document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(
 $("#uni").onclick=function(){th.uni={r:"g",g:"y",y:"r"}[th.uni];applyTheme()};
 applyTheme();
 /* ---------- лента ---------- */
-var FEED=[
- ["Источник","Исследования Anthropic: публикации об интерпретируемости и безопасности ИИ","https://www.anthropic.com/research"],
- ["Источник","Блог Anthropic: новости и анонсы","https://www.anthropic.com/news"],
- ["Источник","arXiv: свежие препринты по информатике","https://arxiv.org/list/cs.AI/recent"],
- ["Источник","Nature: новости науки","https://www.nature.com/news"],
- ["Факт","В Антарктиде находится около 90 % всего льда на Земле."],
- ["Факт","Снег кажется белым, потому что кристаллы рассеивают весь видимый свет одинаково."],
- ["Факт","На станции «Восток» зафиксирована самая низкая температура на Земле: −89,2 °C (1983)."],
- ["Факт","Осьминоги имеют три сердца и голубую кровь."],
- ["Факт","Свет Солнца идёт до Земли около 8 минут 20 секунд."],
- ["Источник","Quanta Magazine: математика и физика простым языком","https://www.quantamagazine.org"],
- ["Факт","Антарктида — самая сухая и ветреная пустыня планеты."],
- ["Источник","NASA Science: миссии и открытия","https://science.nasa.gov"]
-];
-L.ru.feed=FEED.map(function(f){return f[1]});
-var feed=$("#feed"),lastRef=0;function fk(){return"polus-feed-v2-"+th.lang+(th.uni==="r"?"":"-"+th.uni)}
-function staticItems(){if(th.uni==="y"){var D0=L[th.lang],U0=["https://aeon.co","https://www.themarginalian.org","https://www.thisiscolossal.com","https://"+th.lang+".wikipedia.org/wiki/Special:Random"];
-  return D0.feedY.map(function(t,i){return{tag:tr("tagSrc"),text:t,url:U0[i]}}).concat(D0.factsY.slice(0,4).map(function(t){return{tag:tr("tagFact"),text:t}}))}
- if(th.uni==="g"){var D=L[th.lang],U=["https://arxiv.org/list/astro-ph/recent","https://arxiv.org/list/hep-th/recent","https://www.nature.com/natastron/","https://science.nasa.gov/astrophysics/"];
-  return D.feedG.map(function(t,i){return{tag:tr("tagSrc"),text:t,url:U[i]}}).concat(D.factsG.slice(0,4).map(function(t){return{tag:tr("tagFact"),text:t}}))}
- return FEED.map(function(f,i){return{tag:f[2]?tr("tagSrc"):tr("tagFact"),text:L[th.lang].feed[i],url:f[2]}})}
+var feed=$("#feed"),lastRef=0,fSeq=0,NEWS_N=5;
+function fk(){return"polus-feed-v3-"+th.uni}
 function ago(ts){var m=Math.round((Date.now()-ts)/6e4);if(m<1)return tr("now");if(m<60)return tr("agoMin").replace("%",m);var h=Math.round(m/60);if(h<24)return tr("agoH").replace("%",h);return tr("agoD").replace("%",Math.round(h/24))}
 function paint(items){feed.innerHTML="";feed.classList.remove("re");void feed.offsetWidth;feed.classList.add("re");items.forEach(function(f){
- var d=document.createElement("div");d.className="item";
- var s=document.createElement("small");s.textContent=f.tag;
+ var d=document.createElement("div");d.className="item";var s=document.createElement("small");s.textContent=f.tagk?tr(f.tagk):f.tag;
  if(f.ts){var i=document.createElement("i");i.textContent=" · "+ago(f.ts);s.appendChild(i)}
- var p=document.createElement("p");
- if(f.url&&f.url.indexOf("http")===0){var a=document.createElement("a");a.href=f.url;a.target="_blank";a.rel="noopener";a.textContent=f.text;p.appendChild(a)}else p.textContent=f.text;
+ var p=document.createElement("p"),tx=(f.ttl===th.lang&&f.tt)?f.tt:f.text;
+ if(f.url&&f.url.indexOf("http")===0){var a=document.createElement("a");a.href=f.url;a.target="_blank";a.rel="noopener";a.textContent=tx;p.appendChild(a)}else p.textContent=tx;
  d.appendChild(s);d.appendChild(p);feed.appendChild(d)})}
 function tget(u,type,ms){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},ms||9000);
  return fetch(u,{cache:"no-store",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http "+r.status);return type==="text"?r.text():r.json()},function(e){clearTimeout(tm);throw e})}
@@ -486,39 +462,36 @@ function parseXml(txt,tag,n){var x=new DOMParser().parseFromString(txt,"text/xml
  Array.prototype.slice.call(x.querySelectorAll("item,entry"),0,n).forEach(function(it){
   var q=function(s){var e=it.querySelector(s);return e?e.textContent.trim():""};
   var le=it.querySelector("link"),link=q("link")||(le&&le.getAttribute("href"))||"";
-  var ts=Date.parse(q("pubDate")||q("published")||q("updated"))||0;
-  out.push({tag:tag,text:q("title"),url:link,ts:ts})});return out}
-function j2(u,tag,n){return tget("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(u),"json").then(function(r){if(!r||r.status==="error"||!r.items||!r.items.length)throw new Error("rss2json");return r.items.slice(0,n).map(function(i){return{tag:tag,text:dec(i.title),url:i.link,ts:Date.parse((i.pubDate||"").replace(" ","T")+"Z")||0}})})}
+  out.push({tag:tag,text:q("title"),url:link,ts:Date.parse(q("pubDate")||q("published")||q("updated"))||0,src:"en"})});return out}
+function j2(u,tag,n){return tget("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(u),"json").then(function(r){if(!r||r.status==="error"||!r.items||!r.items.length)throw new Error("rss2json");return r.items.slice(0,n).map(function(i){return{tag:tag,text:dec(i.title),url:i.link,ts:Date.parse((i.pubDate||"").replace(" ","T")+"Z")||0,src:"en"}})})}
 var PROXY=[function(u){return"https://api.allorigins.win/raw?url="+encodeURIComponent(u)},function(u){return"https://corsproxy.io/?url="+encodeURIComponent(u)}];
 function viaProxy(u,tag,n){var i=0;function next(){if(i>=PROXY.length)return Promise.reject(new Error("proxy"));return tget(PROXY[i++](u),"text").then(function(t){var r=parseXml(t,tag,n);if(!r.length)throw new Error("empty");return r}).catch(next)}return next()}
 function rssAny(u,tag,n){return j2(u,tag,n).catch(function(){return viaProxy(u,tag,n)})}
 function rssTry(u,tag,n){return tget(u,"text").then(function(t){var r=parseXml(t,tag,n);if(!r.length)throw new Error("empty");return r}).catch(function(){return rssAny(u,tag,n)})}
-function hn(){return tget("https://hacker-news.firebaseio.com/v0/topstories.json","json").then(function(ids){return Promise.all(ids.slice(0,8).map(function(id){return tget("https://hacker-news.firebaseio.com/v0/item/"+id+".json","json").then(function(r){return r&&r.title?{tag:"Hacker News",text:r.title,url:r.url||"https://news.ycombinator.com/item?id="+id,ts:(r.time||0)*1000}:null}).catch(function(){return null})}))}).then(function(a){a=a.filter(Boolean);if(!a.length)throw new Error("hn");return a})}
-function srcList(){var d=new Date(),y=d.getFullYear(),mo=pad(d.getMonth()+1),dd=pad(d.getDate()),M=60000,wk="https://"+th.lang+".wikipedia.org/api/rest_v1/",gh="https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/";
+function hn(){return tget("https://hacker-news.firebaseio.com/v0/topstories.json","json").then(function(ids){return Promise.all(ids.slice(0,8).map(function(id){return tget("https://hacker-news.firebaseio.com/v0/item/"+id+".json","json").then(function(r){return r&&r.title?{tag:"Hacker News",text:r.title,url:r.url||"https://news.ycombinator.com/item?id="+id,ts:(r.time||0)*1000,src:"en"}:null}).catch(function(){return null})}))}).then(function(a){a=a.filter(Boolean);if(!a.length)throw new Error("hn");return a})}
+function srcList(){var M=60000,lg=th.lang,wk="https://"+lg+".wikipedia.org/api/rest_v1/",gh="https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/";
  var S=function(id,ttl,f){return{id:id,ttl:ttl,f:f}};
  var R=function(id,u,tag,n){return S(id,20*M,function(){return rssAny(u,tag,n)})};
- var apod=S("apod",180*M,function(){return tget("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY","json").then(function(r){return[{tag:tr("tagApod"),text:r.title,url:"https://apod.nasa.gov/apod/astropix.html",ts:Date.parse(r.date)||0}]})});
- var rnd=function(n){return S("rnd"+n,0,function(){return tget(wk+"page/random/summary","json").then(function(r){var u=r.content_urls&&r.content_urls.desktop&&r.content_urls.desktop.page;return[{tag:tr("tagRand"),text:r.title+(r.description?" \u2014 "+r.description:""),url:u,ts:0}]})})};
- var otd=S("otd",360*M,function(){return tget(wk+"feed/featured/"+y+"/"+mo+"/"+dd,"json").then(function(r){var a=(r.onthisday||[]).slice(0,30).map(function(e){var pg=e.pages&&e.pages[0],u=pg&&pg.content_urls&&pg.content_urls.desktop&&pg.content_urls.desktop.page;return{tag:tr("tagDay")+" \u00b7 "+e.year,text:e.text,url:u,ts:0}});if(!a.length)throw new Error("otd");return a})});
- if(th.uni==="y")return[R("aeon","https://aeon.co/feed.rss","Aeon",8),R("marg","https://www.themarginalian.org/feed/","The Marginalian",8),R("colo","https://www.thisiscolossal.com/feed/","Colossal",8),rnd(1),rnd(2),rnd(3),rnd(4)];
- if(th.uni==="g")return[R("a1","https://rss.arxiv.org/rss/astro-ph.CO","arXiv astro-ph.CO",8),R("a2","https://rss.arxiv.org/rss/astro-ph.EP","arXiv astro-ph.EP",6),R("a3","https://rss.arxiv.org/rss/gr-qc","arXiv gr-qc",6),R("na","https://www.nature.com/natastron.rss","Nature Astronomy",8),R("ph","https://phys.org/rss-feed/space-news/","Phys.org \u00b7 Space",8),R("qu","https://www.quantamagazine.org/feed/","Quanta",6),apod];
- return[S("an",15*M,function(){return rssTry(gh+"feed_anthropic_news.xml","Anthropic",8)}),S("anr",15*M,function(){return rssTry(gh+"feed_anthropic_research.xml","Anthropic Research",6)}),R("nat","https://www.nature.com/nature.rss","Nature",8),R("qu","https://www.quantamagazine.org/feed/","Quanta",6),R("nasa","https://www.nasa.gov/feed/","NASA",6),R("ai","https://rss.arxiv.org/rss/cs.AI","arXiv cs.AI",6),S("hn",10*M,hn),apod,otd]}
+ var an=function(id,f,tag,n){return S(id,15*M,function(){return rssTry(gh+f,tag,n)})};
+ var apod=S("apod",180*M,function(){return tget("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY","json").then(function(r){return[{tag:"NASA APOD",text:r.title,url:"https://apod.nasa.gov/apod/astropix.html",ts:Date.parse(r.date)||0,src:"en"}]})});
+ var rnd=function(n){return S("rnd"+n,0,function(){return tget(wk+"page/random/summary","json").then(function(r){var u=r.content_urls&&r.content_urls.desktop&&r.content_urls.desktop.page;return[{tagk:"tagRand",text:r.title+(r.description?" \u2014 "+r.description:""),url:u,ts:0,src:lg}]})})};
+ var quakes=S("usgs",10*M,function(){return tget("https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minmagnitude=3&orderby=time&limit=6&minlatitude=51&maxlatitude=72&minlongitude=-180&maxlongitude=-129","json").then(function(r){var a=(r.features||[]).map(function(f){var p=f.properties||{};return{tag:"USGS \u00b7 Alaska",text:"M "+(p.mag!=null?p.mag.toFixed(1):"?")+" \u2014 "+(p.place||"earthquake"),url:p.url,ts:p.time||0,src:"en"}});if(!a.length)throw new Error("usgs");return a})});
+ if(th.uni==="y")return[R("aeon","https://aeon.co/feed.rss","Aeon",6),R("marg","https://www.themarginalian.org/feed/","The Marginalian",6),R("colo","https://www.thisiscolossal.com/feed/","Colossal",6),R("pdr","https://publicdomainreview.org/rss.xml","Public Domain Review",6),R("oc","https://www.openculture.com/feed","Open Culture",6),R("ao","https://www.atlasobscura.com/feeds/latest","Atlas Obscura",6),R("pf","https://www.poetryfoundation.org/feed","Poetry Foundation",6),rnd(1),rnd(2)];
+ if(th.uni==="g")return[R("a1","https://rss.arxiv.org/rss/astro-ph.CO","arXiv astro-ph.CO",6),R("a2","https://rss.arxiv.org/rss/astro-ph.EP","arXiv astro-ph.EP",5),R("na","https://www.nature.com/natastron.rss","Nature Astronomy",6),R("ph","https://phys.org/rss-feed/space-news/","Phys.org \u00b7 Space",6),R("esa","https://www.esa.int/rssfeed/Our_Activities/Space_Science","ESA",6),R("sd","https://www.sciencedaily.com/rss/space_time.xml","ScienceDaily",6),R("ut","https://www.universetoday.com/feed","Universe Today",6),apod];
+ return[an("an","feed_anthropic_news.xml","Anthropic",6),an("anr","feed_anthropic_research.xml","Anthropic Research",5),R("nat","https://www.nature.com/nature.rss","Nature",6),R("nasa","https://www.nasa.gov/feed/","NASA",6),R("ai","https://rss.arxiv.org/rss/cs.AI","arXiv cs.AI",5),S("hn",10*M,hn),R("bbc","https://feeds.bbci.co.uk/news/science_and_environment/rss.xml","BBC Science",6),R("akb","https://alaskabeacon.com/feed/","Alaska Beacon",6),quakes]}
 function runQ(fs,lim){return new Promise(function(done){var res=[],i=0,act=0,fin=0,n=fs.length;if(!n)return done(res);
  function go(){while(act<lim&&i<n){(function(k){act++;fs[k]().then(function(r){res[k]={ok:true,v:r}},function(e){res[k]={ok:false,e:e}}).then(function(){act--;fin++;if(fin===n)done(res);else go()})})(i++)}}go()})}
 function shf(a){return a.slice().sort(function(){return Math.random()-.5})}
 function addPool(pool,items){var seen={};pool.forEach(function(x){seen[(x.url||"")+x.text]=1});
  items.forEach(function(x){if(!x||!x.text)return;var k=(x.url||"")+x.text;if(!seen[k]){seen[k]=1;pool.push(x)}});
- return pool.filter(function(x){return x.ts}).sort(function(a,b){return b.ts-a.ts}).slice(0,160).concat(pool.filter(function(x){return !x.ts}).slice(-90))}
-function compose(pool){var by={},und=[],rest=[],top=[];
- pool.forEach(function(x){if(x.ts)(by[x.tag]=by[x.tag]||[]).push(x);else und.push(x)});
- Object.keys(by).forEach(function(k){var a=by[k].sort(function(p,q){return q.ts-p.ts});top=top.concat(a.slice(0,3));rest=rest.concat(a.slice(3,14))});
- var dated=top.concat(shf(rest).slice(0,6)).sort(function(p,q){return q.ts-p.ts});
- var u2=shf(shf(und).slice(0,8).concat(shf(facts()).slice(0,3).map(function(t){return{tag:tr("tagFact"),text:t}})));
- var out=[];while(dated.length||u2.length){for(var k=0;k<3&&dated.length;k++)out.push(dated.shift());if(u2.length)out.push(u2.shift())}
- return out.slice(0,44)}
-function loadPool(){var c0=null;try{c0=JSON.parse(localStorage.getItem(fk()))}catch(e){}
- if(c0&&c0.pool)return{pool:c0.pool,fa:c0.fa||{}};if(c0&&c0.items)return{pool:c0.items,fa:{}};return{pool:[],fa:{}}}
-var fSeq=0;
+ return pool.filter(function(x){return x.ts}).sort(function(a,b){return b.ts-a.ts}).slice(0,160).concat(pool.filter(function(x){return !x.ts}).slice(-60))}
+function pick(pool){var by={};pool.filter(function(x){return x.src==="en"||x.src===th.lang}).forEach(function(x){var k=x.tag||x.tagk;(by[k]=by[k]||[]).push(x)});
+ var keys=shf(Object.keys(by)),out=[];keys.forEach(function(k){by[k].sort(function(a,b){return b.ts-a.ts})});
+ for(var r=0;out.length<NEWS_N&&r<3;r++)keys.forEach(function(k){if(out.length<NEWS_N&&by[k][r])out.push(by[k][r])});
+ return out.sort(function(a,b){return(b.ts||0)-(a.ts||0)})}
+function showNews(items){paint(items);var need=items.filter(function(x){return x.src!==th.lang});if(!need.length)return;var lg=th.lang;
+ trLines(need.map(function(x){return x.text}),"en",lg).then(function(tl){if(lg!==th.lang)return;need.forEach(function(x,i){if(tl[i]){x.tt=tl[i];x.ttl=lg}});paint(items)},function(){})}
+function loadPool(){var c0=null;try{c0=JSON.parse(localStorage.getItem(fk()))}catch(e){}return c0&&c0.pool?{pool:c0.pool,fa:c0.fa||{}}:{pool:[],fa:{}}}
 function refresh(manual){var seq=++fSeq,lg=th.lang,ug=th.uni,st=$("#fstat"),bt=$("#frefresh"),S=loadPool(),now=Date.now(),list=srcList(),jobs=[];
  lastRef=now;st.textContent=tr("updating");bt.disabled=true;
  list.forEach(function(s){var age=now-(S.fa[s.id]||0);if(s.ttl===0||(manual?age>90000:age>s.ttl))jobs.push(s)});
@@ -528,24 +501,39 @@ function refresh(manual){var seq=++fSeq,lg=th.lang,ug=th.uni,st=$("#fstat"),bt=$
   res.forEach(function(r,k){var s=jobs[k];if(r&&r.ok&&r.v&&r.v.length){ok++;S.fa[s.id]=Date.now();S.pool=addPool(S.pool,r.v)}else bad.push(s.id)});
   try{localStorage.setItem(fk(),JSON.stringify({t:Date.now(),pool:S.pool,fa:S.fa}))}catch(e){}
   var d=new Date(),live=list.filter(function(s){return S.fa[s.id]}).length;
-  if(!S.pool.length){paint(staticItems());st.textContent=tr("noconn")}
-  else{paint(compose(S.pool));st.textContent=(jobs.length&&!ok?tr("noconn"):tr("upd")+" "+pad(d.getHours())+":"+pad(d.getMinutes()))+" \u00b7 "+tr("srcN")+": "+live+"/"+list.length}
+  if(!S.pool.length){feed.innerHTML="";var em=document.createElement("div");em.className="item";em.textContent=tr("newsEmpty");feed.appendChild(em);st.textContent=tr("noconn")}
+  else{showNews(pick(S.pool));st.textContent=(jobs.length&&!ok?tr("noconn"):tr("upd")+" "+pad(d.getHours())+":"+pad(d.getMinutes()))+" \u00b7 "+tr("srcN")+": "+live+"/"+list.length}
   st.title=bad.length?"\u2717 "+bad.join(", "):""})
  .catch(function(){if(seq===fSeq)st.textContent=tr("noconn")})
  .then(function(){if(seq===fSeq)bt.disabled=false})}
-function initFeed(){var S=loadPool();paint(S.pool.length?compose(S.pool):staticItems());refresh(false)}
+function initFeed(){var S=loadPool();if(S.pool.length)showNews(pick(S.pool));refresh(false)}
 $("#frefresh").onclick=function(){refresh(true)};
 setInterval(function(){refresh(false)},5*60*1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-lastRef>5*60*1000)refresh(false)});
 initFeed();onLang.push(initFeed);onUni.push(initFeed);
 
 /* ---------- факт дня ---------- */
-var FACTS_RU=["Мёд не портится: в гробницах Египта находили съедобный мёд возрастом в тысячи лет.","У Венеры сутки длиннее года: она вращается вокруг оси медленнее, чем обходит Солнце.","В одной чайной ложке нейтронной звезды вещества больше, чем весит гора.","Человеческая ДНК на 60 % совпадает с ДНК банана по набору генов.","Антарктическая станция Восток стоит над огромным подлёдным озером.","Молния нагревает воздух вокруг до температуры примерно в пять раз выше, чем на поверхности Солнца.","Вомбаты делают кубические какашки: единственное известное такое животное.","Первый компьютерный «баг» — настоящая моль, застрявшая в реле Harvard Mark II в 1947 году."];
-L.ru.facts=FACTS_RU;function facts(){var D=L[th.lang];return th.uni==="g"?D.factsG:th.uni==="y"?D.factsY:D.facts}
-var fi=Math.floor(Date.now()/864e5)%8;
-function showFact(){$("#fod").textContent=facts()[fi]}
+var factSeq=0,TOPICS={r:["Aurora","Permafrost","Polar night","Blizzard","Radio telescope","Denali","Glacier","Snowflake","Sea ice","Midnight sun","Parabolic antenna","Communications satellite"],g:["Black hole","Neutron star","Cosmic microwave background","Dark matter","Exoplanet","Pulsar","Gravitational wave","O'Neill cylinder","Dyson sphere","Kardashev scale","Fermi paradox","Magnetar","Quasar","Supernova","Event horizon","Wormhole"]};
+function sents(t,n){var m=(t||"").match(/[^.!?]+[.!?]+(\s|$)/g)||[t||""];return m.slice(0,n).join("").trim()}
+function pgUrl(r){return r&&r.content_urls&&r.content_urls.desktop&&r.content_urls.desktop.page}
+function topicFact(u){var a=TOPICS[u==="g"?"g":"r"],t=a[Math.floor(Math.random()*a.length)];
+ return tget("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t),"json").then(function(r){if(!r||!r.extract)throw new Error("sum");return{text:sents(r.extract,2).slice(0,320),src:"en",url:pgUrl(r),label:"Wikipedia"}})}
+function rndFact(){return tget("https://"+th.lang+".wikipedia.org/api/rest_v1/page/random/summary","json").then(function(r){var t=sents(r.extract,1);if(t.length<40)t=r.title+(r.description?" \u2014 "+r.description:"");if(!t)throw new Error("rnd");return{text:t.slice(0,300),src:th.lang,url:pgUrl(r),label:"Wikipedia"}})}
+function otdFact(force){var d=new Date();return tget("https://"+th.lang+".wikipedia.org/api/rest_v1/feed/featured/"+d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate()),"json").then(function(r){var a=r.onthisday||[];if(!a.length)throw new Error("otd");var e=a[force?Math.floor(Math.random()*a.length):(d.getDate()+d.getMonth()*3)%a.length],pg=e.pages&&e.pages[0];return{text:e.year+" \u2014 "+e.text,src:th.lang,url:pgUrl(pg),label:"Wikipedia"}})}
+function apodFact(){return tget("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY","json").then(function(r){if(!r||!r.explanation)throw new Error("apod");return{text:r.title+" \u2014 "+sents(r.explanation,2).slice(0,320),src:"en",url:"https://apod.nasa.gov/apod/astropix.html",label:"NASA APOD"}})}
+function showF(f){$("#fod").textContent=f.text;var a=$("#fsrc");a.textContent=f.label+" \u2197";if(f.url&&f.url.indexOf("http")===0)a.href=f.url;else a.removeAttribute("href")}
+function loadFact(force){var seq=++factSeq,u=th.uni,lg=th.lang,el=$("#fod"),k="polus-fact-v1-"+u+"-"+lg+"-"+new Date().toISOString().slice(0,10),c=null;
+ if(!force){try{c=JSON.parse(localStorage.getItem(k))}catch(e){}if(c&&c.text){showF(c);return}}
+ el.textContent=tr("factLoad");$("#fsrc").textContent="";
+ var p;
+ if(u==="g")p=force?topicFact("g").catch(apodFact):apodFact().catch(function(){return topicFact("g")});
+ else if(u==="y")p=rndFact();
+ else p=force?(Math.random()<.5?topicFact("r").catch(function(){return otdFact(true)}):otdFact(true).catch(function(){return topicFact("r")})):otdFact(false).catch(function(){return topicFact("r")});
+ p.then(function(f){if(seq!==factSeq)return f;if(f.src!==lg)return trLines([f.text],f.src,lg).then(function(a){f.text=a[0]||f.text;return f},function(){return f});return f})
+  .then(function(f){if(seq!==factSeq||!f||!f.text)return;showF(f);try{localStorage.setItem(k,JSON.stringify(f))}catch(e){}},function(){if(seq===factSeq)el.textContent=tr("factFail")})}
 function showDate(){$("#fdate").textContent=new Date().toLocaleDateString(LOC[th.lang],{day:"numeric",month:"long"})}
-$("#nextfact").onclick=function(){fi=(fi+1)%facts().length;showFact()};showFact();showDate();onLang.push(showFact,showDate);onUni.push(showFact);
+$("#nextfact").onclick=function(){loadFact(true)};
+showDate();loadFact(false);onLang.push(showDate,function(){loadFact(false)});onUni.push(function(){loadFact(false)});
 
 /* ---------- часы ---------- */
 setInterval(function(){var d=new Date();$("#clock").textContent=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())},1000);
@@ -667,11 +655,11 @@ $("#tmin").value=tmCfg.m;$("#tsec").value=tmCfg.s;tCfg();showT(tTot);tText();
 onLang.push(tText,renderT);
 /* ---------- отдых ---------- */
 var ri=Math.floor(Date.now()/864e5)%4;
-function showRx(){var D=L[th.lang];$("#rxS").textContent=D.sleepT[ri%4];$("#rxB").textContent=D.bodyT[(ri+1)%4];$("#rxY").href="https://www.youtube.com/results?search_query="+encodeURIComponent(tr("ytq"))}
+function showRx(){$("#rxS").textContent=ga("sleepT")[ri%4];$("#rxB").textContent=ga("bodyT")[(ri+1)%4];$("#rxY").href="https://www.youtube.com/results?search_query="+encodeURIComponent(tr("ytq"))}
 $("#rxN").onclick=function(){ri=(ri+1)%4;showRx()};
 showRx();onLang.push(showRx);
 /* ---------- статус-строка ---------- */
-var UP=Date.now(),UN={r:"EPILOGUE-01 · ARCTIC RELAY",g:"G-619 · SUB. STRUCTURE",y:"??? · ???"};
+var UP=Date.now(),UN={r:"EPILOGUE-01 · SATEL-SES, ALASKA",g:"G-619 · SUB. STRUCTURE",y:"??? · ???"};
 function foot(){var s=Math.floor((Date.now()-UP)/1000);$("#fsys").textContent="SYS // "+UN[th.uni];$("#fmid").textContent=th.lang.toUpperCase()+" · BG "+th.bg.toUpperCase()+" · WIN "+th.win.toUpperCase();$("#fup").textContent="UPTIME "+pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60)}
 foot();setInterval(foot,1000);
 /* ---------- метель и шум на фоне ---------- */
@@ -699,9 +687,7 @@ var np=c.createPattern(nc,"repeat");
 function mk(){return{x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.5,z:Math.random()*.8+.4}}
 for(var i=0;i<420;i++)flakes.push(mk());
 for(i=0;i<36;i++){var bf=mk();bf.r=Math.random()*3+3.5;bf.z=1.2;flakes.push(bf)}
-var logs=["Датчики ветра в норме.","Генератор: нагрузка 62 %.","Антенна: азимут 214°, слежение.","Видимость падает.","Чаша покрыта инеем, обогрев включён.","Приём сигнала стабилен."];
-L.ru.logs=logs;
-var li=0;function showLog(){var g=th.uni==="g"?L[th.lang].logsG:th.uni==="y"?L[th.lang].logsY:L[th.lang].logs,lg=$("#log"),b=document.createElement("b");lg.innerHTML="";b.textContent=tr("logLbl")+" ";lg.appendChild(b);lg.appendChild(document.createTextNode(g[li%g.length]))}
+var li=0;function showLog(){var g=ga(th.uni==="g"?"logsG":th.uni==="y"?"logsY":"logs"),lg=$("#log"),b=document.createElement("b");lg.innerHTML="";b.textContent=tr("logLbl")+" ";lg.appendChild(b);lg.appendChild(document.createTextNode(g[li%g.length]))}
 function addLog(){showLog();li++}addLog();setInterval(addLog,6000);var rl=function(){li=Math.max(li-1,0);addLog()};onLang.push(rl);onUni.push(rl);
 var stars=[],sRot=0;for(var si=0;si<110;si++)stars.push({x:Math.random()*640,y:Math.random()*480,r:Math.random()*1.2+.3,p:Math.random()*6});
 function drawStruct(t){
