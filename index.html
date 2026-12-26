@@ -5,6 +5,9 @@
 <title>Станция Epilogue — рабочая консоль</title>
 <meta name="claude:search" content="Рабочая консоль в стиле полярной станции: белый фон с красной анимированной сеткой, лента научных фактов и ссылок слева, редактор заметок в центре и «камера» с огромным радиотелескопом в метели справа. Заметки сохраняются в браузере. Похожа на панель управления или терминал.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -184,6 +187,15 @@ button [data-ico]+span,button span+span{margin-left:6px}
 #body a.att small{color:var(--mut)}
 .dst{margin:6px 0;color:var(--mut);font-size:13px;white-space:pre-line}.dch{border:1px solid var(--red);padding:10px;margin:8px 0}
 .rlist li{display:flex;justify-content:space-between;gap:6px;align-items:center}.rlist li button{padding:0 7px;line-height:1.4}.rctl2{display:flex;gap:8px;flex-wrap:wrap}
+#body a:not(.att){color:var(--red);text-decoration:underline;text-underline-offset:2px}
+ul.todo{list-style:none;padding-left:4px;margin:.4em 0}
+ul.todo li{position:relative;padding-left:26px;margin:.15em 0}
+ul.todo li>input[type=checkbox]{position:absolute;left:2px;top:.32em;width:16px;height:16px;margin:0;padding:0;border:0;accent-color:var(--red);cursor:pointer}
+ul.todo li.done{color:var(--mut);text-decoration:line-through}
+.lnk{display:flex;gap:6px;padding:6px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}.lnk[hidden]{display:none}
+.ed .lnk input{flex:1;min-width:160px;width:auto;border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;padding:5px 8px}
+.ed .lnk input.bad{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.xk{font-size:11px;color:var(--mut);display:inline-flex;align-items:center;gap:3px}.xk .ic{width:12px;height:12px}.xr.on .xk{color:#fff}
 .fsrc{font-size:11px;margin-top:5px}
 .fsrc a{color:var(--mut);text-underline-offset:3px}
 .fsrc a:hover{color:var(--red)}
@@ -405,7 +417,8 @@ button:hover{background:var(--red);color:#fff}
           <div class="crumb" id="crumb"></div>
           <input id="title" data-ip="titlePh" placeholder="Заголовок" aria-label="Заголовок">
           <div class="nmeta"><label class="nd" data-it="nDateT" title="Дата заметки" data-ico="cal"><input type="date" id="nDate" data-ia="nDateT" aria-label="Дата заметки"></label><button id="nDateX" data-it="nDateX" data-ia="nDateX" title="Убрать дату" aria-label="Убрать дату">×</button><select id="nFolder" data-ia="folderT" aria-label="Папка"></select></div>
-          <div class="tb" id="tb"><button data-c="bold" data-it="tBold"><b data-i="lB">Ж</b></button><button data-c="italic" data-it="tItal"><i data-i="lI">К</i></button><button data-c="underline" data-it="tUnd"><u data-i="lU">Ч</u></button><button data-c="strikeThrough" data-it="tStrk"><s data-i="lS">З</s></button><button data-c="h3" data-i="lH3" data-it="lH3">Заголовок</button><button data-c="insertUnorderedList" data-i="lUl" data-it="tUl">• Список</button><button data-c="insertOrderedList" data-i="lOl" data-it="tOl">1. Список</button><button data-c="blockquote" data-i="lQ" data-it="lQ">Цитата</button><button data-c="mark" data-i="lM" data-it="tM">Маркер</button><button data-c="table" data-ico="table" data-it="tTbl" data-ia="tTbl"></button><button data-c="img" data-ico="image" data-it="tImg" data-ia="tImg"></button><button data-c="file" data-ico="clip" data-it="tFile" data-ia="tFile"></button><button data-c="removeFormat" data-i="lC" data-it="tC">Сбросить</button></div>
+          <div class="tb" id="tb"><button data-c="bold" data-it="tBold"><b data-i="lB">Ж</b></button><button data-c="italic" data-it="tItal"><i data-i="lI">К</i></button><button data-c="underline" data-it="tUnd"><u data-i="lU">Ч</u></button><button data-c="strikeThrough" data-it="tStrk"><s data-i="lS">З</s></button><button data-c="h3" data-i="lH3" data-it="lH3">Заголовок</button><button data-c="insertUnorderedList" data-i="lUl" data-it="tUl">• Список</button><button data-c="insertOrderedList" data-i="lOl" data-it="tOl">1. Список</button><button data-c="blockquote" data-i="lQ" data-it="lQ">Цитата</button><button data-c="mark" data-i="lM" data-it="tM">Маркер</button><button data-c="link" data-ico="link" data-it="tLink" data-ia="tLink"></button><button data-c="todo" data-ico="todo" data-it="tTodo" data-ia="tTodo"></button><button data-c="table" data-ico="table" data-it="tTbl" data-ia="tTbl"></button><button data-c="img" data-ico="image" data-it="tImg" data-ia="tImg"></button><button data-c="file" data-ico="clip" data-it="tFile" data-ia="tFile"></button><button data-c="removeFormat" data-i="lC" data-it="tC">Сбросить</button></div>
+          <div class="lnk" id="lnkBox" hidden><input id="lnkU" data-ip="lnkPh" placeholder="https://…" aria-label="Ссылка" inputmode="url"><button id="lnkOk" data-i="lnkOk">Применить</button><button id="lnkGo" data-i="lnkGo" hidden>Открыть</button><button id="lnkRm" data-i="lnkRm" hidden>Убрать ссылку</button></div>
           <div class="edw" id="edw"><div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Текст заметки" data-ia="bodyA" data-iph="bodyPh" data-ph="Начните писать. Заметка сохраняется сама."></div>
             <div class="tplus" id="tplus" hidden><button id="tpCol" data-it="tpColT" data-ia="tpColT" data-ico="plus" title="Добавить столбец" aria-label="Добавить столбец"></button><button id="tpRow" data-it="tpRowT" data-ia="tpRowT" data-ico="plus" title="Добавить строку" aria-label="Добавить строку"></button><button id="tpDel" data-it="tpDelT" data-ia="tpDelT" data-ico="trash" title="Удалить таблицу (нажмите дважды)" aria-label="Удалить таблицу"></button></div></div>
           <div class="eb"><span id="meta"></span></div>
@@ -506,7 +519,7 @@ radio:"Радио",rPlayT:"Играть",rPauseT:"Пауза",rPrevT:"Преды
 rxMy:"Мои ссылки",rlTph:"Название (музыка для работы)",rlUph:"Ссылка https://…",rlAdd:"Добавить",rlDel:"Удалить ссылку",rxHint:"Добавьте свою ссылку: музыка для работы, йога, подкаст…",
 tTbl:"Вставить таблицу 3×3",
 fNamePh:"Название папки",nDateT:"Дата заметки",nDateX:"Убрать дату",noFolder:"Без папки",folderT:"Папка",tDateA:"Срок задачи",todayMsg:"На сегодня: заметок — %1, задач — %2"});
-Object.assign(L.ru,{wn_today:"Сегодня",tdEmpty:"На сегодня ничего не запланировано",xNoteT:"Новая заметка",xFoldT:"Новая папка",xRenT:"Переименовать",xDelT:"Удалить (нажмите дважды)",xCollT:"Свернуть / развернуть все папки",xRoot:"Все заметки",tImg:"Вставить изображение",tFile:"Прикрепить файл",attErr:"Не удалось сохранить файл",tpColT:"Добавить столбец",tpRowT:"Добавить строку",tpDelT:"Удалить таблицу (нажмите дважды)",rAdd:"Добавить свою музыку",rNote:"Свою музыку можно добавить кнопкой — она сохранится в браузере (и в папке данных, если она подключена).",rDelT:"Убрать трек",sStore:"Хранилище",dirPick:"Выбрать папку…",dirAllow:"Разрешить доступ",dirSyncB:"Синхронизировать",dirOff:"Отключить",dirNA:"Выбор папки работает в Chrome и Edge на компьютере. В других браузерах всё хранится в браузере — используйте экспорт и импорт.",dirNone:"Папка не выбрана — данные хранятся только в браузере.",dirNeed:"Нужно разрешить доступ к папке: ",dirOk:"Папка подключена: ",dirBusy:"Сохраняю в папку…",dirErr:"Ошибка папки: ",dirHas:"В выбранной папке уже есть данные консоли.",dirLoad:"Загрузить из папки",dirOver:"Заменить данные в папке",expJ:"Экспорт",impJ:"Импорт",impOk:"Данные импортированы",impBad:"Не удалось прочитать файл"});
+Object.assign(L.ru,{tLink:"Ссылка (Ctrl+K)",tTodo:"Список задач с чекбоксами",lnkPh:"https://…",lnkOk:"Применить",lnkGo:"Открыть",lnkRm:"Убрать ссылку",lnkHint:"Ctrl+клик — открыть ссылку",wn_today:"Сегодня",tdEmpty:"На сегодня ничего не запланировано",xNoteT:"Новая заметка",xFoldT:"Новая папка",xRenT:"Переименовать",xDelT:"Удалить (нажмите дважды)",xCollT:"Свернуть / развернуть все папки",xRoot:"Все заметки",tImg:"Вставить изображение",tFile:"Прикрепить файл",attErr:"Не удалось сохранить файл",tpColT:"Добавить столбец",tpRowT:"Добавить строку",tpDelT:"Удалить таблицу (нажмите дважды)",rAdd:"Добавить свою музыку",rNote:"Свою музыку можно добавить кнопкой — она сохранится в браузере (и в папке данных, если она подключена).",rDelT:"Убрать трек",sStore:"Хранилище",dirPick:"Выбрать папку…",dirAllow:"Разрешить доступ",dirSyncB:"Синхронизировать",dirOff:"Отключить",dirNA:"Выбор папки работает в Chrome и Edge на компьютере. В других браузерах всё хранится в браузере — используйте экспорт и импорт.",dirNone:"Папка не выбрана — данные хранятся только в браузере.",dirNeed:"Нужно разрешить доступ к папке: ",dirOk:"Папка подключена: ",dirBusy:"Сохраняю в папку…",dirErr:"Ошибка папки: ",dirHas:"В выбранной папке уже есть данные консоли.",dirLoad:"Загрузить из папки",dirOver:"Заменить данные в папке",expJ:"Экспорт",impJ:"Импорт",impOk:"Данные импортированы",impBad:"Не удалось прочитать файл"});
 /* ---------- автоперевод (Google Translate) ---------- */
 var TRC={},TRK="polus-trc-v1",langWait=null,trBusy={};
 try{TRC=JSON.parse(localStorage.getItem(TRK))||{}}catch(e){}
@@ -725,7 +738,9 @@ var ICONS={
  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  check:'<path d="M5 12l5 5 9-10"/>',
  down:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
- up:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>'};
+ up:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ todo:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'};
 function ico(n){return'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||"")+'</svg>'}
 function hydIcons(root){(root||document).querySelectorAll("[data-ico]").forEach(function(e){if(!e.querySelector(".ic"))e.insertAdjacentHTML("afterbegin",ico(e.dataset.ico))})}
 hydIcons();
@@ -818,6 +833,7 @@ function nById(id){for(var i=0;i<notes.length;i++)if(notes[i].id===id)return not
 function fById(id){for(var i=0;i<folders.length;i++)if(folders[i].id===id)return folders[i];return null}
 function fmt(t){var d=new Date(t);return d.toLocaleDateString(LOC[th.lang],{day:"numeric",month:"short"})+", "+pad(d.getHours())+":"+pad(d.getMinutes())}
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function todoStat(n){if(!n.h)return"";var a=(n.b.match(/<input[^>]*type="checkbox"[^>]*>/g)||[]);if(!a.length)return"";return a.filter(function(x){return/\schecked/.test(x)}).length+"/"+a.length}
 function plain(n){return n.h?n.b.replace(/<[^>]*>/g," "):n.b}
 function kids(pid){return folders.filter(function(f){return(f.p||"")===pid}).sort(function(a,b){return a.n.localeCompare(b.n,LOC[th.lang])})}
 function nin(fid){return notes.filter(function(n){return fid?n.f===fid:(!n.f||!fById(n.f))}).sort(function(a,b){return b.u-a.u})}
@@ -854,6 +870,7 @@ function mkRow(o){var el=document.createElement("div");el.className="xr";el.setA
   return el}
  i.innerHTML=ico("file");var t=document.createElement("span");t.textContent=o.n.t||tr("untitled");l.appendChild(t);
  if(o.sub){var sb=span("xsub");sb.textContent=o.sub;l.appendChild(sb)}
+ var ts=todoStat(o.n);if(ts)el.appendChild(span("xk",ico("check")+ts));
  if(o.n.d){var dd=span("xd");dd.textContent=dfmt(o.n.d);el.appendChild(dd)}
  el.title=(o.n.t||tr("untitled"));
  el.onclick=function(){selN(o.id)};
@@ -870,7 +887,7 @@ function render(){var q=$("#q").value.trim().toLowerCase(),t=$("#xtree");t.inner
  if(kbd){kbd=false;var s=t.querySelector(".xr.on");if(s)s.focus()}
  renderTodayWin()}
 function crumbMeta(){var n=get();if(n)$("#meta").textContent=tr("edited")+" "+fmt(n.u)}
-function fill(){var n=get();if(!n)return;$("#title").value=n.t;$("#body").innerHTML=n.h?n.b:esc(n.b).replace(/\n/g,"<br>");hydBody();crumbMeta();$("#nDate").value=n.d||"";fillFolderSel();crumb()}
+function fill(){var n=get();if(!n)return;$("#title").value=n.t;$("#body").innerHTML=n.h?n.b:esc(n.b).replace(/\n/g,"<br>");hydBody();fixLinks();crumbMeta();$("#nDate").value=n.d||"";fillFolderSel();crumb()}
 function edit(){var n=get();if(!n)return;var bd=$("#body");if(!bd.textContent.trim()&&!bd.querySelector("li,table,img,a.att"))bd.innerHTML="";n.t=$("#title").value;n.b=serBody();n.h=1;n.u=Date.now();save();$("#meta").textContent=tr("saved")+" "+fmt(n.u);render()}
 $("#title").oninput=edit;$("#body").oninput=edit;$("#q").oninput=render;
 $("#nDate").onchange=function(){var n=get();if(!n)return;n.d=this.value||"";save();render()};
@@ -911,6 +928,8 @@ var tbb=document.querySelectorAll("#tb button");
 tbb.forEach(function(b){b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){
  var k=b.dataset.c,B=$("#body");B.focus();
  try{document.execCommand("styleWithCSS",false,false)}catch(e){}
+ if(k==="link"){lnkOpen();return}
+ if(k==="todo"){todoCmd();edit();return}
  if(k==="img"){$("#fImg").click();return}
  if(k==="file"){$("#fAtt").click();return}
  if(k==="table"){tableCmd();edit();return}
@@ -935,7 +954,7 @@ function gcFiles(){var used={};notes.forEach(function(n){var m=(n.b||"").match(/
 $("#fImg").onchange=function(){attachFiles(this.files);this.value=""};$("#fAtt").onchange=function(){attachFiles(this.files);this.value=""};
 $("#body").addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.att");if(!a)return;e.preventDefault();
  fGet(a.dataset.fid).then(function(r){if(!r)return;var l=document.createElement("a");l.href=URL.createObjectURL(r.blob);l.download=r.name;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(l.href)},4000)})});
-$("#body").addEventListener("paste",function(e){e.preventDefault();var cd=e.clipboardData||window.clipboardData;if(cd&&cd.files&&cd.files.length){attachFiles(cd.files);return}document.execCommand("insertText",false,cd.getData("text/plain"))});
+$("#body").addEventListener("paste",function(e){e.preventDefault();var cd=e.clipboardData||window.clipboardData;if(cd&&cd.files&&cd.files.length){attachFiles(cd.files);return}var tx=cd.getData("text/plain"),lu=/^https?:\/\/\S+$/i.test(tx.trim())?normUrl(tx.trim()):"";if(lu){document.execCommand("insertHTML",false,'<a href="'+ea(lu)+'">'+esc(tx.trim())+'</a>&nbsp;');fixLinks();edit();return}document.execCommand("insertText",false,tx)});
 $("#body").addEventListener("dragover",function(e){if(e.dataTransfer&&[].indexOf.call(e.dataTransfer.types||[],"Files")>-1)e.preventDefault()});
 $("#body").addEventListener("drop",function(e){if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length){e.preventDefault();if(document.caretRangeFromPoint){var r=document.caretRangeFromPoint(e.clientX,e.clientY);if(r)lastRange=r}attachFiles(e.dataTransfer.files)}});
 function selCell(){var s=getSelection();if(!s.rangeCount)return null;var n=s.anchorNode;if(n&&n.nodeType===3)n=n.parentNode;var c=n&&n.closest?n.closest("td,th"):null;return c&&$("#body").contains(c)?c:null}
@@ -965,6 +984,41 @@ $("#body").addEventListener("keydown",function(e){if(e.key!=="Tab")return;var c=
  var all=[].slice.call(c.closest("table").querySelectorAll("td,th")),i=all.indexOf(c)+(e.shiftKey?-1:1);
  if(i>=all.length){tpT=c.closest("table");tpAdd("row");all=[].slice.call(c.closest("table").querySelectorAll("td,th"))}
  var t=all[Math.max(0,i)];if(t){var r=document.createRange();r.selectNodeContents(t);r.collapse(true);var s=getSelection();s.removeAllRanges();s.addRange(r)}});
+/* ---------- ссылки и чекбоксы ---------- */
+var lnkA=null;
+function fixLinks(){$("#body").querySelectorAll("a[href]:not(.att)").forEach(function(a){var h=a.getAttribute("href")||"";if(!/^https?:\/\//i.test(h)){a.removeAttribute("href");return}a.target="_blank";a.rel="noopener";a.title=tr("lnkHint")})}
+function curA(){var s=getSelection();if(!s.rangeCount)return null;var n=s.anchorNode;if(n&&n.nodeType===3)n=n.parentNode;var a=n&&n.closest?n.closest("a[href]"):null;return a&&!a.classList.contains("att")&&$("#body").contains(a)?a:null}
+function curLi(){var s=getSelection();if(!s.rangeCount)return null;var n=s.anchorNode;if(n&&n.nodeType===3)n=n.parentNode;var li=n&&n.closest?n.closest("li"):null;return li&&$("#body").contains(li)?li:null}
+function setCaret(node,off){var r=document.createRange();r.setStart(node,off);r.collapse(true);var s=getSelection();s.removeAllRanges();s.addRange(r)}
+function lnkHide(){$("#lnkBox").hidden=true}
+function lnkOpen(){var a=curA()||(lastRange&&lastRange.startContainer&&(function(){var n=lastRange.startContainer;if(n.nodeType===3)n=n.parentNode;var x=n.closest?n.closest("a[href]"):null;return x&&!x.classList.contains("att")?x:null})()),i=$("#lnkU");
+ $("#lnkBox").hidden=false;i.value=a?(a.getAttribute("href")||""):"";i.classList.remove("bad");$("#lnkGo").hidden=!a;$("#lnkRm").hidden=!a;setTimeout(function(){i.focus();i.select()},0)}
+$("#lnkOk").onclick=function(){var i=$("#lnkU"),u=normUrl(i.value);if(!u){i.classList.add("bad");i.focus();return}
+ restoreSel();var a=curA();
+ if(a)a.setAttribute("href",u);
+ else if(!getSelection().toString())document.execCommand("insertHTML",false,'<a href="'+ea(u)+'">'+esc(u)+'</a>&nbsp;');
+ else document.execCommand("createLink",false,u);
+ fixLinks();lnkHide();edit()};
+$("#lnkRm").onclick=function(){restoreSel();document.execCommand("unlink");fixLinks();lnkHide();edit()};
+$("#lnkGo").onclick=function(){var u=normUrl($("#lnkU").value);if(u)window.open(u,"_blank","noopener")};
+$("#lnkU").oninput=function(){this.classList.remove("bad")};
+$("#lnkU").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();$("#lnkOk").click()}else if(e.key==="Escape")lnkHide()};
+$("#body").addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.classList.contains("att"))return;if(e.ctrlKey||e.metaKey){e.preventDefault();var h=a.getAttribute("href");if(/^https?:\/\//i.test(h))window.open(h,"_blank","noopener")}});
+function addCb(li){var cb=document.createElement("input");cb.type="checkbox";cb.contentEditable="false";li.insertBefore(cb,li.firstChild)}
+function todoCmd(){var li=curLi();
+ if(li&&li.parentNode.classList.contains("todo")){var cb=li.querySelector("input[type=checkbox]");if(cb)cb.remove();li.classList.remove("done");if(!li.parentNode.querySelector("input[type=checkbox]"))li.parentNode.classList.remove("todo");return}
+ if(li&&li.parentNode.tagName==="UL"){li.parentNode.classList.add("todo");addCb(li);return}
+ var t=getSelection().toString().trim();document.execCommand("insertHTML",false,'<ul class="todo"><li><input type="checkbox" contenteditable="false">'+(t?esc(t):"\u200b")+'</li></ul>')}
+$("#body").addEventListener("change",function(e){var cb=e.target;if(!cb||cb.type!=="checkbox")return;cb.toggleAttribute("checked",cb.checked);var li=cb.closest("li");if(li)li.classList.toggle("done",cb.checked);edit()});
+$("#body").addEventListener("keydown",function(e){
+ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="k"){e.preventDefault();lnkOpen();return}
+ if(e.key!=="Enter"||e.shiftKey||e.isComposing)return;var li=curLi();if(!li||!li.parentNode.classList.contains("todo"))return;e.preventDefault();
+ var ul=li.parentNode;
+ if(!li.textContent.replace(/[\u200b\s]/g,"")){var p=document.createElement("p");p.innerHTML="<br>";ul.parentNode.insertBefore(p,ul.nextSibling);li.remove();if(!ul.children.length)ul.remove();setCaret(p,0);edit();return}
+ var nl=document.createElement("li"),cb=document.createElement("input");cb.type="checkbox";cb.contentEditable="false";nl.appendChild(cb);
+ var r=getSelection().getRangeAt(0);r.deleteContents();var rest=document.createRange();rest.setStart(r.endContainer,r.endOffset);rest.setEnd(li,li.childNodes.length);nl.appendChild(rest.extractContents());
+ if(!nl.textContent.replace(/[\u200b\s]/g,""))nl.appendChild(document.createTextNode("\u200b"));
+ ul.insertBefore(nl,li.nextSibling);setCaret(nl,1);edit()});
 /* связь с Прологом */
 var GEM="https://gemini.google.com/gem/df02381e9222/61689ce6eaa3270b",CK="polus-chat-v1",chat=[];
 try{chat=JSON.parse(localStorage.getItem(CK))||[]}catch(e){}

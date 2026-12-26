@@ -8,6 +8,7 @@
 
 Файлы:
   index.html            — сама консоль
+  favicon.ico, favicon-32.png, apple-touch-icon.png — иконка сайта
   timer.ogg             — звук таймера и напоминаний
   melancholy.m4a        — Tiny Bunny — Melancholy (piano)
   so-holiday.m4a        — Uwa — So Holiday (slowed)
@@ -16,5 +17,3 @@
 
 Если репозиторий публичный, музыку смогут скачать все. Для личного пользования
 сделайте репозиторий приватным или не загружайте треки.
-
-#СЫНОВЬЯБАБУШЕК
